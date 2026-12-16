@@ -1,0 +1,62 @@
+"use client";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { SceneBoundary, useOnScreen, useReducedMotion } from "./Scene3D";
+import type { Route } from "./three/GlobeScene";
+
+const GlobeScene = dynamic(() => import("./three/GlobeScene"), { ssr: false });
+
+const REGIONS = [
+  { name: "Middle East", focus: { lat: 25, lng: 50 } },
+  { name: "Europe", focus: { lat: 50, lng: 10 } },
+  { name: "Americas", focus: { lat: 20, lng: -60 } },
+];
+// Illustrative points inside each region, not office or port locations.
+const ROUTES: Route[] = [
+  { lat: 25, lng: 55, region: 0 }, { lat: 24, lng: 46, region: 0 }, { lat: 31, lng: 36, region: 0 },
+  { lat: 51, lng: 0, region: 1 }, { lat: 52, lng: 13, region: 1 }, { lat: 41, lng: 12, region: 1 },
+  { lat: 40, lng: -76, region: 2 }, { lat: 19, lng: -99, region: 2 }, { lat: -23, lng: -47, region: 2 },
+];
+
+export function GlobeSection() {
+  const [region, setRegion] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  const near = useOnScreen(box, "200px");
+  const reduced = useReducedMotion();
+  const loaded = useRef(false);
+  if (near) loaded.current = true;
+
+  return (
+    <section className="overflow-hidden bg-ice">
+      <div className="wrap grid items-center gap-8 py-16 lg:grid-cols-[1fr_1.25fr] lg:py-24">
+        <div>
+          <h2 className="text-[clamp(2rem,4vw,3.25rem)] text-navy">We export worldwide</h2>
+          <p className="mt-4 max-w-md text-lg text-muted">Vehicles, spares, and machinery, sourced with care and shipped to buyers across markets.</p>
+          <div role="group" aria-label="Export regions" className="mt-8 max-w-md border-t border-line">
+            {REGIONS.map((r, i) => (
+              <button
+                key={r.name}
+                type="button"
+                aria-pressed={i === region}
+                onClick={() => setRegion(i)}
+                className="group flex min-h-16 w-full items-center justify-between border-b border-line text-left text-xl font-semibold text-muted transition-colors hover:text-navy aria-pressed:text-navy"
+              >
+                {r.name}
+                <span className="h-1 w-10 origin-right scale-x-0 rounded bg-mid transition-transform duration-300 group-aria-pressed:scale-x-100" />
+              </button>
+            ))}
+          </div>
+          <Link href="/enquire" className="btn mt-8 bg-navy text-white hover:bg-blue">Ask about export</Link>
+        </div>
+        <div ref={box} className="-mx-4 aspect-square max-h-[42rem] lg:mx-0 lg:w-full">
+          {loaded.current && (
+            <SceneBoundary>
+              <GlobeScene routes={ROUTES} region={region} focus={REGIONS[region].focus} active={near} reduced={reduced} />
+            </SceneBoundary>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

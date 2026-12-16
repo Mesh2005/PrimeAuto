@@ -1,0 +1,164 @@
+"use client";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { SceneBoundary, useOnScreen, useReducedMotion } from "./Scene3D";
+import { scrollToY } from "./SmoothScroll";
+import type { HeroInput } from "./three/HeroScene";
+
+const HeroScene = dynamic(() => import("./three/HeroScene"), { ssr: false });
+
+const PAINTS = [
+  { name: "Prime blue", hex: "#0b4f9c" },
+  { name: "Pearl white", hex: "#dfe5ea" },
+  { name: "Graphite", hex: "#2a3038" },
+  { name: "Signal red", hex: "#a3121b" },
+  { name: "Sky silver", hex: "#7fa6bf" },
+];
+
+const CHAPTERS = [
+  {
+    title: "Checked before you see it",
+    body: "Our team checks condition, documents and import readiness, so you only review options that fit.",
+    link: { href: "/how-to-buy", label: "See how to buy" },
+  },
+  {
+    title: "Every part, down to the spring",
+    body: "From routine maintenance parts to harder-to-find components, we source motor spares with clear pricing and delivery coordination.",
+    link: { href: "/services", label: "See our services" },
+  },
+  {
+    title: "Paperwork done, keys in hand",
+    body: "Agree the deal and we handle the paperwork and delivery coordination. You drive away with confidence.",
+    link: { href: "/enquire", label: "Start an enquiry" },
+  },
+];
+
+const NAV_LABELS = ["Welcome", "Checks", "Parts", "Handover"];
+
+const SECTION = "flex h-[125svh] flex-col";
+const PANEL = "wrap flex h-[calc(100svh-4.5rem)] flex-col justify-end pb-8 lg:justify-center lg:pb-24";
+
+export function HeroStory() {
+  const root = useRef<HTMLElement>(null);
+  const input = useRef<HeroInput>({ chapter: 0, yaw: 0 });
+  const drag = useRef<{ x: number; yaw: number; speed: number } | null>(null);
+  const [paint, setPaint] = useState(PAINTS[0]);
+  const [current, setCurrent] = useState(0);
+  const active = useOnScreen(root);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    const onScroll = () => {
+      const el = root.current;
+      if (!el) return;
+      const section = el.offsetHeight / (CHAPTERS.length + 1);
+      const c = Math.min(CHAPTERS.length, Math.max(0, (window.scrollY - el.offsetTop + 72) / section));
+      input.current.chapter = c;
+      setCurrent(Math.round(c));
+      if (c > 0.35 && !drag.current) input.current.yaw = Math.round(input.current.yaw / (Math.PI * 2)) * Math.PI * 2; // scrolling takes the car back to its scripted angle
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const goTo = (i: number) => {
+    const el = root.current;
+    if (!el) return;
+    const top = el.offsetTop - 72 + (el.offsetHeight / (CHAPTERS.length + 1)) * i;
+    scrollToY(Math.max(0, top));
+  };
+
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    drag.current = { x: e.clientX, yaw: input.current.yaw, speed: 0 };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!e.buttons) drag.current = null; // released outside the window
+    const d = drag.current;
+    if (!d) return;
+    const yaw = d.yaw + (e.clientX - d.x) * 0.008;
+    d.speed = d.speed * 0.6 + (yaw - input.current.yaw) * 0.4;
+    input.current.yaw = yaw;
+  };
+  const onUp = () => {
+    // Let go mid-swing and the car carries on turning a little.
+    if (drag.current && !reduced) input.current.yaw += Math.max(-1, Math.min(1, drag.current.speed * 7));
+    drag.current = null;
+  };
+
+  return (
+    <section ref={root} className="relative bg-deep text-white" aria-label="Introduction">
+      <div
+        className="sticky top-18 h-[calc(100svh-4.5rem)] cursor-grab touch-pan-y select-none overflow-hidden studio active:cursor-grabbing lg:[--studio-x:66%]"
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        onLostPointerCapture={onUp}
+      >
+        <SceneBoundary>
+          <HeroScene input={input} paint={paint.hex} active={active} reduced={reduced} />
+        </SceneBoundary>
+        <nav aria-label="Story" className="absolute bottom-8 left-0 right-0 max-lg:hidden" onPointerDown={(e) => e.stopPropagation()}>
+          <ol className="wrap flex gap-3">
+            {NAV_LABELS.map((label, i) => (
+              <li key={label} className="w-32">
+                <button type="button" aria-current={i === current ? "step" : undefined} onClick={() => goTo(i)} className="group flex min-h-11 w-full flex-col justify-end gap-2 text-left text-sm text-white/75 transition-colors hover:text-white aria-[current]:text-white">
+                  {label}
+                  <span className="h-0.5 w-full bg-white/30"><span className="block h-full origin-left scale-x-0 bg-cyan transition-transform duration-500 group-aria-[current]:scale-x-100" /></span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+
+      <div className="pointer-events-none relative -mt-[calc(100svh-4.5rem)] [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+        <div className={SECTION}>
+          <div className={PANEL}>
+            <h1 className="max-w-xl text-[clamp(2.35rem,5.2vw,4.5rem)]">Your trusted automotive partner</h1>
+            <p className="mt-4 max-w-md text-white/85 sm:text-lg">
+              We import and export brand new and used vehicles, and supply motor spares and machinery. 35+ years of experience.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/brands" className="btn bg-cyan text-deep hover:bg-white">Choose a brand</Link>
+              <Link href="/enquire" className="btn border border-white/50 text-white hover:bg-white hover:text-navy">Enquire</Link>
+            </div>
+            <div role="group" aria-label="Car colour" className="mt-6 flex items-center lg:mt-10">
+              {PAINTS.map((p) => (
+                <button
+                  key={p.hex}
+                  type="button"
+                  aria-label={p.name}
+                  aria-pressed={p.hex === paint.hex}
+                  onClick={() => setPaint(p)}
+                  className="group flex size-11 items-center justify-center first:-ml-2"
+                >
+                  <span className="size-7 rounded-full border-2 border-white/60 ring-cyan ring-offset-2 ring-offset-navy transition-shadow group-hover:border-white group-aria-pressed:ring-2" style={{ background: p.hex }} />
+                </button>
+              ))}
+              <span className="ml-3 text-sm text-white/80 max-sm:sr-only">{paint.name}. Drag the car to turn it.</span>
+            </div>
+          </div>
+        </div>
+        {CHAPTERS.map((c) => (
+          <div key={c.title} className={SECTION}>
+            <div className={PANEL}>
+              <h2 className="max-w-lg text-[clamp(2rem,4.2vw,3.5rem)]">{c.title}</h2>
+              <p className="mt-4 max-w-md text-white/85 sm:text-lg">{c.body}</p>
+              <div className="mt-6">
+                <Link href={c.link.href} className="btn border border-white/50 text-white hover:bg-white hover:text-navy">{c.link.label}</Link>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

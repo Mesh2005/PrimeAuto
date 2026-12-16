@@ -1,0 +1,144 @@
+"use client";
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+import { SettledCanvas } from "./SettledCanvas";
+import dots from "@/lib/land-dots.json";
+
+const HOME = { lat: 7.48, lng: 80.36 };
+export type Place = { lat: number; lng: number };
+export type Route = Place & { region: number };
+type GlobeProps = { routes: Route[]; region: number; focus: Place; reduced: boolean };
+
+function toVec(lat: number, lng: number, r = 1) {
+  const phi = THREE.MathUtils.degToRad(90 - lat);
+  const theta = THREE.MathUtils.degToRad(lng + 180);
+  return new THREE.Vector3(-r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
+}
+
+function Arc({ route, active, reduced, index }: { route: Route; active: boolean; reduced: boolean; index: number }) {
+  const { geometry, material } = useMemo(() => {
+    const a = toVec(HOME.lat, HOME.lng);
+    const b = toVec(route.lat, route.lng);
+    const angle = a.angleTo(b);
+    const axis = a.clone().cross(b).normalize();
+    const pts = Array.from({ length: 49 }, (_, i) => {
+      const t = i / 48;
+      return a.clone().applyAxisAngle(axis, angle * t).multiplyScalar(1.004 + Math.sin(t * Math.PI) * Math.min(0.42, angle * 0.2));
+    });
+    return {
+      geometry: new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 96, 0.0052, 8),
+      material: new THREE.ShaderMaterial({
+        transparent: true,
+        uniforms: { uT: { value: 0 }, uOn: { value: 0 } },
+        vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+        fragmentShader: `varying vec2 vUv; uniform float uT, uOn;
+          void main(){ float d = fract(vUv.x - uT); float pulse = smoothstep(.72, 1., d);
+          vec3 c = mix(vec3(.10,.44,.75), vec3(.02,.16,.36), pulse);
+          gl_FragColor = vec4(c, mix(.22, .6 + pulse*.4, uOn)); }`,
+      }),
+    };
+  }, [route]);
+  useEffect(() => () => { geometry.dispose(); material.dispose(); }, [geometry, material]);
+  useFrame((_, dt) => {
+    const u = material.uniforms;
+    if (!reduced) u.uT.value = (u.uT.value + Math.min(dt, 0.05) * (0.22 + index * 0.02)) % 1;
+    u.uOn.value += ((active ? 1 : 0) - u.uOn.value) * 0.1;
+  });
+  return (
+    <>
+      <mesh geometry={geometry} material={material} />
+      <mesh position={toVec(route.lat, route.lng, 1.005)} scale={active ? 1.6 : 1}>
+        <sphereGeometry args={[0.012, 16, 12]} />
+        <meshBasicMaterial color={active ? "#062a5c" : "#1a6fbf"} />
+      </mesh>
+    </>
+  );
+}
+
+function Globe({ routes, region, focus, reduced }: GlobeProps) {
+  const group = useRef<THREE.Group>(null);
+  const ring = useRef<THREE.Mesh>(null);
+
+  const points = useMemo(() => {
+    const data = dots as number[];
+    const pos = new Float32Array((data.length / 2) * 3);
+    for (let i = 0; i < data.length; i += 2) toVec(data[i], data[i + 1], 1.002).toArray(pos, (i / 2) * 3);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    return g;
+  }, []);
+  const dotMaterial = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uSize: { value: 5 } },
+        vertexShader: `uniform float uSize; varying float vF; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.);
+          vF = dot(normalize(normalMatrix*normalize(position)), normalize(-mv.xyz)); gl_PointSize = uSize*(.55+.45*max(vF,0.)); gl_Position = projectionMatrix*mv; }`,
+        fragmentShader: `varying float vF; void main(){ float d = length(gl_PointCoord-.5); if(d>.5) discard;
+          gl_FragColor = vec4(.043,.31,.61, smoothstep(0.,.45,vF)*smoothstep(.5,.38,d)); }`,
+      }),
+    []
+  );
+  useEffect(() => () => { points.dispose(); dotMaterial.dispose(); }, [points, dotMaterial]);
+
+  // Turn so the midpoint between Sri Lanka and the chosen region faces the viewer.
+  const goal = useMemo(() => {
+    const mid = toVec(HOME.lat, HOME.lng).add(toVec(focus.lat, focus.lng)).normalize();
+    return { y: -Math.atan2(mid.x, mid.z), x: Math.asin(mid.y) * 0.75 };
+  }, [focus]);
+
+  useFrame(({ clock, gl, size, camera }, dt) => {
+    const g = group.current;
+    if (!g) return;
+    const k = reduced ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * 2.6);
+    const delta = THREE.MathUtils.euclideanModulo(goal.y - g.rotation.y + Math.PI, Math.PI * 2) - Math.PI;
+    g.rotation.y += delta * k;
+    g.rotation.x += (goal.x - g.rotation.x) * k;
+    dotMaterial.uniforms.uSize.value = (Math.min(size.width, size.height) / 118) * gl.getPixelRatio();
+    camera.position.z = 4.9 * Math.max(1, size.height / size.width);
+    if (ring.current && !reduced) {
+      const t = (clock.elapsedTime * 0.5) % 1;
+      ring.current.scale.setScalar(1 + t * 2.6);
+      (ring.current.material as THREE.MeshBasicMaterial).opacity = 1 - t;
+    }
+  });
+
+  const home = useMemo(() => toVec(HOME.lat, HOME.lng, 1.006), []);
+  const homeQ = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), home.clone().normalize()), [home]);
+
+  return (
+    <group ref={group}>
+      <mesh>
+        <sphereGeometry args={[1, 64, 48]} />
+        <shaderMaterial
+          vertexShader="varying vec3 vN; varying vec3 vP; void main(){ vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vP=mv.xyz; gl_Position=projectionMatrix*mv; }"
+          fragmentShader="varying vec3 vN; varying vec3 vP; void main(){ float f=dot(normalize(vN),normalize(-vP)); vec3 c=mix(vec3(.70,.88,.97),vec3(.965,.985,1.),smoothstep(0.,.75,f)); gl_FragColor=vec4(c,1.); }"
+        />
+      </mesh>
+      <points geometry={points} material={dotMaterial} />
+      {routes.map((r, i) => (
+        <Arc key={i} index={i} route={r} active={r.region === region} reduced={reduced} />
+      ))}
+      <group position={home} quaternion={homeQ}>
+        <mesh><sphereGeometry args={[0.024, 20, 16]} /><meshBasicMaterial color="#062a5c" /></mesh>
+        <mesh ref={ring}><ringGeometry args={[0.03, 0.036, 40]} /><meshBasicMaterial color="#1a6fbf" transparent side={THREE.DoubleSide} /></mesh>
+      </group>
+    </group>
+  );
+}
+
+export default function GlobeScene({ active, ...props }: GlobeProps & { active: boolean }) {
+  return (
+    <SettledCanvas
+      dpr={[1, 1.75]}
+      frameloop={active ? "always" : "never"}
+      camera={{ fov: 30, position: [0, 0, 4.9] }}
+      gl={{ antialias: true, alpha: true }}
+      aria-hidden
+    >
+      <Globe {...props} />
+    </SettledCanvas>
+  );
+}

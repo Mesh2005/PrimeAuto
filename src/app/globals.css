@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+@theme {
+  --color-navy: #062a5c;
+  --color-deep: #041a3a;
+  --color-blue: #0b4f9c;
+  --color-mid: #1a6fbf;
+  --color-cyan: #3eb6e8;
+  --color-ice: #e8f4fc;
+  --color-mist: #f4f9fd;
+  --color-ink: #0c1b33;
+  --color-muted: #4a5f78;
+  --color-line: #cbdfee;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+  body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); line-height: 1.6; }
+  h1, h2, h3 { font-stretch: 118%; font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: var(--color-cyan); color: var(--color-deep); }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.7rem 1.4rem;
+  border-radius: 0.5rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+@utility studio {
+  background: radial-gradient(95% 75% at var(--studio-x, 50%) 45%, #0d4585 0%, var(--color-navy) 50%, var(--color-deep) 100%);
+}
+
+@utility field {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #8fabc4;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--color-ink);
+  font-size: 1rem;
+  transition: border-color 0.15s;
+  &:hover { border-color: var(--color-mid); }
+  &[aria-invalid="true"] { border-color: #b42318; }
+}
+
+/* Headings settle into place as they scroll in, where the browser supports it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  }
+}
+@keyframes rise { from { opacity: 0.15; transform: translateY(2.5rem); } }
+
+/* Page changes */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(.page-out) { animation: 130ms ease-out both fade-away; }
+::view-transition-new(.page-in) { animation: 320ms cubic-bezier(0.2, 0.7, 0.2, 1) 90ms both page-in; }
+::view-transition-group(.brand-move) { animation-duration: 480ms; animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1); z-index: 50; }
+::view-transition-group(.nav-move) { animation-duration: 320ms; z-index: 110; }
+::view-transition-group(site-header), ::view-transition-group(whatsapp) { z-index: 100; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-away { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Nothing slides or grows, but gentle fades stay. */
+  ::view-transition-group(*) { animation: none !important; }
+  ::view-transition-new(.page-in) { animation: 220ms ease-out both fade-in !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-property: color, background-color, border-color, opacity, box-shadow !important; }
+}

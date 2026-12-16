@@ -1,0 +1,105 @@
+"use client";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, ViewTransition } from "react";
+import { NAV } from "@/lib/site";
+
+export function Header() {
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onWide = () => wide.matches && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
+  }, [open]);
+
+  return (
+    <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-40 border-b border-line bg-white">
+      <div className="wrap flex h-18 items-center justify-between gap-6">
+        <Link href="/" className="flex items-center gap-3" aria-label="Prime Auto International, home">
+          <Image src="/logo-mark-transparent.png" alt="" width={663} height={280} priority sizes="110px" className="h-10 w-auto" />
+          <span className="text-[0.95rem] font-bold leading-[1.15] text-navy [font-stretch:112%]">
+            Prime Auto
+            <br />
+            International
+          </span>
+        </Link>
+
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          {NAV.map(({ label, href }) => {
+            const current = path === href;
+            return href === "/enquire" ? (
+              <Link key={href} href={href} aria-current={current ? "page" : undefined} className="btn ml-3 min-h-11 bg-navy py-2 text-white hover:bg-blue">
+                {label}
+              </Link>
+            ) : (
+              <Link
+                key={href}
+                href={href}
+                aria-current={current ? "page" : undefined}
+                className="relative flex min-h-11 items-center px-3.5 font-medium text-ink after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-mid after:transition-transform hover:text-mid hover:after:scale-x-100 aria-[current=page]:text-mid"
+              >
+                {label}
+                {current && (
+                  <ViewTransition name="nav-current" share="nav-move" default="none">
+                    <span className="absolute inset-x-3.5 bottom-1 h-0.5 bg-mid" />
+                  </ViewTransition>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <button
+          ref={toggle}
+          type="button"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          onClick={() => setOpen(!open)}
+          className="-mr-2 flex size-12 items-center justify-center text-navy lg:hidden"
+        >
+          <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+          <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <path d={open ? "M5 5l14 14M19 5L5 19" : "M3 7h18M3 12h18M3 17h18"} />
+          </svg>
+        </button>
+      </div>
+
+      {open && (
+        <nav id="mobile-menu" aria-label="Main" className="fixed inset-x-0 bottom-0 top-18 overflow-y-auto bg-white lg:hidden">
+          <ul className="wrap divide-y divide-line py-2">
+            {NAV.map(({ label, href }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  aria-current={path === href ? "page" : undefined}
+                  className="flex min-h-16 items-center text-2xl font-bold text-navy [font-stretch:115%] aria-[current=page]:text-mid"
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </header>
+  );
+}
