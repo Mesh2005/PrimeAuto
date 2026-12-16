@@ -2,7 +2,8 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { SceneBoundary, useOnScreen, useReducedMotion } from "./Scene3D";
+import { setMotion, useReducedMotion } from "@/lib/motion";
+import { SceneBoundary, useOnScreen } from "./Scene3D";
 import { scrollToY } from "./SmoothScroll";
 import type { HeroInput } from "./three/HeroScene";
 
@@ -121,7 +122,7 @@ export function HeroStory() {
 
       <div className="pointer-events-none relative -mt-[calc(100svh-4.5rem)] [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
         <div className={SECTION}>
-          <div className={PANEL}>
+          <div className={`${PANEL} intro`}>
             <h1 className="max-w-xl text-[clamp(2.35rem,5.2vw,4.5rem)]">Your trusted automotive partner</h1>
             <p className="mt-4 max-w-md text-white/85 sm:text-lg">
               We import and export brand new and used vehicles, and supply motor spares and machinery. 35+ years of experience.
@@ -144,6 +145,12 @@ export function HeroStory() {
                 </button>
               ))}
               <span className="ml-3 text-sm text-white/80 max-sm:sr-only">{paint.name}. Drag the car to turn it.</span>
+              {reduced && (
+                <button type="button" onClick={() => setMotion("full")} className="ml-4 inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4 hover:text-cyan">
+                  <svg viewBox="0 0 12 12" className="size-3" aria-hidden><path d="M2 1 L11 6 L2 11Z" fill="currentColor" /></svg>
+                  Play animations
+                </button>
+              )}
             </div>
           </div>
         </div>

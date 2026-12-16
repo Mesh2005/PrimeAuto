@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Archivo, Saira } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { MOTION_SCRIPT } from "@/lib/motion-script";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
+const saira = Saira({ subsets: ["latin"], style: "italic", axes: ["wdth"], variable: "--font-saira", display: "swap" });
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -35,8 +37,9 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={`${archivo.variable} ${saira.variable}`} suppressHydrationWarning>
       <body className="flex min-h-svh flex-col">
+        <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
         <a href="#main" className="btn sr-only z-50 bg-navy text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
           Skip to content
         </a>

@@ -15,3 +15,5 @@ npm start
 - `src/components/three/`: the car, its studio and the export globe, all built in code.
 
 To add a brand, put its logo in `public/brands/<slug>.svg` and add it to `BRANDS` in `site.ts`.
+- `src/components/ServiceArt.tsx`: the Services illustrations (SVG, animated in `globals.css`).
+- `src/lib/motion.ts`: animations follow the visitor's system setting unless they use the switch in the footer.

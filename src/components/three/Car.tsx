@@ -16,6 +16,8 @@ export type CarState = {
   /** 0 = lamps off, 1 = on */
   lamps: number;
   wheelSpin: number;
+  /** body lean over the wheels in radians, nose down below 0 */
+  pitch?: number;
 };
 
 const CORNERS = [
@@ -106,6 +108,7 @@ export const Car = memo(function Car({ state, paint }: { state: CarState; paint:
   useEffect(() => () => mat.dispose(), [mat]);
 
   const shell = useRef<THREE.Group>(null);
+  const cabin = useRef<THREE.Group>(null);
   const engine = useRef<THREE.Group>(null);
   const running = useRef<THREE.Group>(null);
   const frontPlate = useRef<THREE.Mesh>(null);
@@ -124,7 +127,11 @@ export const Car = memo(function Car({ state, paint }: { state: CarState; paint:
     const scan = (u.uScan.value = THREE.MathUtils.lerp(2.6, -2.6, state.xray));
     u.uLamps.value = state.lamps;
     spread.value = state.explode * 0.62;
-    if (shell.current) shell.current.position.y = state.explode * 0.5;
+    if (shell.current) {
+      shell.current.position.y = state.explode * 0.5;
+      shell.current.rotation.z = state.pitch ?? 0;
+    }
+    if (cabin.current) cabin.current.rotation.z = state.pitch ?? 0;
     if (running.current) running.current.visible = state.xray > 0.02;
     if (engine.current) engine.current.position.y = 0.52 + state.explode * 0.3;
     if (frontPlate.current) frontPlate.current.visible = scan > 2.3;
@@ -155,10 +162,12 @@ export const Car = memo(function Car({ state, paint }: { state: CarState; paint:
         ))}
       </group>
 
+      <group ref={cabin}>
       <PartMeshes parts={geo.interior} mats={mat.parts} />
       <mesh material={mat.dark} position={[0.622, 0.95, 0]}><boxGeometry args={[0.016, 0.175, 0.335]} /></mesh>
       <mesh material={mat.screen} position={[0.612, 0.95, 0]} rotation-y={-Math.PI / 2}><planeGeometry args={[0.32, 0.16]} /></mesh>
       <mesh material={mat.screen} position={[0.597, 0.95, 0.36]} rotation-y={-Math.PI / 2}><planeGeometry args={[0.27, 0.05]} /></mesh>
+      </group>
 
       <group ref={running}>
         <PartMeshes parts={geo.chassis} mats={mat.parts} />

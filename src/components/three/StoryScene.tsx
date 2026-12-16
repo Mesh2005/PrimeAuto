@@ -3,7 +3,6 @@ import { memo, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Car, type CarState } from "./Car";
-import { Excavator } from "./Excavator";
 import { ease, follow, Stage } from "./Stage";
 
 /** One resting view. Values in between are blended as the page scrolls. */
@@ -16,20 +15,13 @@ export type Pose = {
   xray: number;
   explode: number;
   lamps: number;
-  /** 0 shows the car, 1 the excavator */
-  machine: number;
 };
 type Props = { poses: Pose[]; chapter: React.RefObject<number>; reduced: boolean };
 
-const TRAVEL = 11;
-
 function Rig({ poses, chapter, reduced }: Props) {
-  const car = useRef<THREE.Group>(null);
-  const machine = useRef<THREE.Group>(null);
   const state = useMemo<CarState>(() => ({ xray: poses[0].xray, explode: 0, lamps: 0, wheelSpin: 0 }), [poses]);
   const now = useRef(chapter.current);
   const speed = useRef(0);
-  const hasMachine = poses.some((p) => p.machine > 0);
 
   useFrame(({ camera, size, clock }, dt) => {
     now.current = follow(now.current, chapter.current, speed, 0.3, Math.min(dt, 0.05));
@@ -40,16 +32,6 @@ function Rig({ poses, chapter, reduced }: Props) {
     state.xray = mix("xray");
     state.explode = mix("explode");
     state.lamps = mix("lamps");
-    const m = mix("machine");
-    state.wheelSpin = (-m * TRAVEL) / 0.35;
-    if (car.current) {
-      car.current.position.x = m * TRAVEL;
-      car.current.visible = m < 0.98;
-    }
-    if (machine.current) {
-      machine.current.position.x = (m - 1) * TRAVEL;
-      machine.current.visible = m > 0.02;
-    }
 
     const drift = reduced ? 0 : Math.sin(clock.elapsedTime * 0.35) * 5;
     const az = THREE.MathUtils.degToRad(mix("az") + drift);
@@ -60,12 +42,7 @@ function Rig({ poses, chapter, reduced }: Props) {
     camera.lookAt(0, y, 0);
   });
 
-  return (
-    <>
-      <group ref={car}><Car state={state} paint="#0b4f9c" /></group>
-      {hasMachine && <group ref={machine}><Excavator /></group>}
-    </>
-  );
+  return <Car state={state} paint="#0b4f9c" />;
 }
 
 export default memo(function StoryScene({ active, ...rig }: Props & { active: boolean }) {

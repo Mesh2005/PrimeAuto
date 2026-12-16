@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { Preload } from "@react-three/drei";
 import { SettledCanvas } from "./SettledCanvas";
 import dots from "@/lib/land-dots.json";
 
@@ -139,6 +140,7 @@ export default function GlobeScene({ active, ...props }: GlobeProps & { active: 
       aria-hidden
     >
       <Globe {...props} />
+      <Preload all />
     </SettledCanvas>
   );
 }

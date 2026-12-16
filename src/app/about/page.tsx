@@ -37,7 +37,7 @@ export default function About() {
         <dl className="grid gap-x-16 md:grid-cols-2">
           {STORY.map((s) => (
             <div key={s.title} className="border-t border-line py-8">
-              <dt className="text-2xl font-bold text-navy [font-stretch:115%]">{s.title}</dt>
+              <dt className="text-2xl display text-navy">{s.title}</dt>
               <dd className="mt-3 max-w-xl text-muted">{s.body}</dd>
             </div>
           ))}

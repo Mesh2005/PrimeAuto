@@ -1,7 +1,8 @@
 "use client";
 import dynamic from "next/dynamic";
 import { Children, useEffect, useRef, type ReactNode } from "react";
-import { SceneBoundary, useOnScreen, useReducedMotion } from "./Scene3D";
+import { useReducedMotion } from "@/lib/motion";
+import { SceneBoundary, useOnScreen } from "./Scene3D";
 import type { Pose } from "./three/StoryScene";
 
 const StoryScene = dynamic(() => import("./three/StoryScene"), { ssr: false });

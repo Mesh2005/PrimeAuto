@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 
+/* Panels may only stack where a whole one fits on screen. */
+@custom-variant stack (@media (min-width: 64rem) and (min-height: 42rem));
+
 @theme {
   --color-navy: #062a5c;
   --color-deep: #041a3a;
@@ -13,12 +16,14 @@
   --color-muted: #4a5f78;
   --color-line: #cbdfee;
   --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-display: var(--font-saira), var(--font-archivo), system-ui, sans-serif;
 }
 
 @layer base {
   html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
   body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); line-height: 1.6; }
-  h1, h2, h3 { font-stretch: 118%; font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+  h1, h2, h3, .display { font-family: var(--font-display); font-style: italic; font-stretch: 118%; font-weight: 800; }
+  h1, h2, h3 { line-height: 1.04; letter-spacing: -0.015em; text-wrap: balance; }
   p { text-wrap: pretty; }
   button, summary { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 3px; border-radius: 4px; }
@@ -40,7 +45,10 @@
   min-height: 3rem;
   padding: 0.7rem 1.4rem;
   border-radius: 0.5rem;
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-stretch: 108%;
+  font-weight: 700;
   white-space: nowrap;
   transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
@@ -63,11 +71,9 @@
   &[aria-invalid="true"] { border-color: #b42318; }
 }
 
-/* Headings settle into place as they scroll in, where the browser supports it. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
-  }
+/* Content settles into place as it scrolls in, where the browser supports it. */
+@supports (animation-timeline: view()) {
+  html[data-motion="full"] .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 85%; }
 }
 @keyframes rise { from { opacity: 0.15; transform: translateY(2.5rem); } }
 
@@ -82,9 +88,49 @@
 @keyframes fade-away { to { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
 
-@media (prefers-reduced-motion: reduce) {
-  /* Nothing slides or grows, but gentle fades stay. */
-  ::view-transition-group(*) { animation: none !important; }
-  ::view-transition-new(.page-in) { animation: 220ms ease-out both fade-in !important; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-property: color, background-color, border-color, opacity, box-shadow !important; }
+/* The landing copy arrives while the car drives in behind it. */
+html[data-motion="full"] .intro > * { animation: page-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+html[data-motion="full"] .intro > :nth-child(2) { animation-delay: 0.14s; }
+html[data-motion="full"] .intro > :nth-child(3) { animation-delay: 0.28s; }
+html[data-motion="full"] .intro > :nth-child(4) { animation-delay: 1.9s; }
+
+/* Service illustrations */
+.art { display: block; width: 100%; max-height: min(72svh, 40rem); overflow: hidden; border-radius: 1.5rem; }
+.art-spin, .art-spin-slow, .art-gear, .art-gear-fast { transform-box: fill-box; transform-origin: center; }
+html[data-motion="full"] {
+  & .art-bob { animation: bob 6s ease-in-out infinite; transform-origin: 360px 400px; }
+  & .art-wave { animation: wave 5s linear infinite; }
+  & .art-wave-back { animation: wave 8s linear infinite reverse; }
+  & .art-drift { animation: drift 16s ease-in-out infinite alternate; }
+  & .art-drift-slow { animation: drift 24s ease-in-out infinite alternate-reverse; }
+  & .art-spin-slow { animation: turn 24s linear infinite; }
+  & .art-gear { animation: turn 20s linear infinite; }
+  & .art-gear-fast { animation: turn 12s linear infinite reverse; }
+  & .art-scan { animation: scan 5s ease-in-out infinite alternate; }
+  & .art-sway { animation: sway 5s ease-in-out infinite alternate; transform-origin: 270px 78px; }
+  & .art-boom { animation: boom 7s ease-in-out infinite; transform-origin: 318px 346px; }
+  & .art-stick { animation: stick 7s ease-in-out infinite; transform-origin: 588px 170px; }
+  & .art-bucket { animation: bucket 7s ease-in-out infinite; transform-origin: 616px 322px; }
+  & .art-beacon { animation: beacon 1.2s ease-in-out infinite alternate; }
+  & .art-pop { animation: page-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  & .art-tick { stroke-dasharray: 1; animation: tick 0.45s ease-out both; }
+  & :not([data-seen="true"]) > .art * { animation-play-state: paused; }
+}
+@keyframes bob { 0%, 100% { transform: translateY(3px) rotate(-0.5deg); } 50% { transform: translateY(-4px) rotate(0.6deg); } }
+@keyframes wave { to { transform: translateX(80px); } }
+@keyframes drift { from { transform: translateX(-14px); } to { transform: translateX(26px); } }
+@keyframes turn { to { transform: rotate(1turn); } }
+@keyframes scan { from { transform: translateX(-296px); } to { transform: translateX(296px); } }
+@keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+@keyframes boom { 0%, 100% { transform: rotate(-5deg); } 45%, 60% { transform: rotate(3deg); } }
+@keyframes stick { 0%, 100% { transform: rotate(-9deg); } 45% { transform: rotate(-2deg); } 65% { transform: rotate(11deg); } }
+@keyframes bucket { 0%, 100% { transform: rotate(-14deg); } 45% { transform: rotate(-8deg); } 70% { transform: rotate(26deg); } }
+@keyframes beacon { from { opacity: 0.35; } }
+@keyframes tick { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Reduced motion: nothing slides or grows, but gentle fades stay. */
+html[data-motion="reduced"] {
+  &::view-transition-group(*) { animation: none !important; }
+  &::view-transition-new(.page-in) { animation: 220ms ease-out both fade-in !important; }
+  & *, & *::before, & *::after { animation-duration: 0.01ms !important; transition-property: color, background-color, border-color, opacity, box-shadow !important; }
 }

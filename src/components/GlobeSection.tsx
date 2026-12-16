@@ -1,9 +1,10 @@
 "use client";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { exportHref } from "@/lib/site";
-import { SceneBoundary, useOnScreen, useReducedMotion } from "./Scene3D";
+import { useReducedMotion } from "@/lib/motion";
+import { SceneBoundary, useOnScreen } from "./Scene3D";
 import type { Route } from "./three/GlobeScene";
 
 const GlobeScene = dynamic(() => import("./three/GlobeScene"), { ssr: false });
@@ -25,16 +26,20 @@ export function GlobeSection() {
   const box = useRef<HTMLDivElement>(null);
   const near = useOnScreen(box, "200px");
   const reduced = useReducedMotion();
-  const loaded = useRef(false);
-  if (near) loaded.current = true;
+  // Build the globe while the visitor is still reading the top of the page, so reaching it causes no hitch.
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLoaded(true), 6000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <section className="overflow-hidden bg-ice">
       <div className="wrap grid items-center gap-8 py-16 lg:grid-cols-[1fr_1.25fr] lg:py-24">
         <div>
-          <h2 className="text-[clamp(2rem,4vw,3.25rem)] text-navy">We export worldwide</h2>
-          <p className="mt-4 max-w-md text-lg text-muted">Vehicles, spares, and machinery, sourced with care and shipped to buyers across markets.</p>
-          <div role="group" aria-label="Export regions" className="mt-8 max-w-md border-t border-line">
+          <h2 className="rise text-[clamp(2rem,4vw,3.25rem)] text-navy">We export worldwide</h2>
+          <p className="rise mt-4 max-w-md text-lg text-muted">Vehicles, spares, and machinery, sourced with care and shipped to buyers across markets.</p>
+          <div role="group" aria-label="Export regions" className="rise mt-8 max-w-md border-t border-line">
             {REGIONS.map((r, i) => (
               <button
                 key={r.name}
@@ -51,7 +56,7 @@ export function GlobeSection() {
           <Link href={exportHref(REGIONS[region].name)} className="btn mt-8 bg-navy text-white hover:bg-blue">Ask about export</Link>
         </div>
         <div ref={box} className="-mx-4 aspect-square max-h-[42rem] lg:mx-0 lg:w-full">
-          {loaded.current && (
+          {(loaded || near) && (
             <SceneBoundary>
               <GlobeScene routes={ROUTES} region={region} focus={REGIONS[region].focus} active={near} reduced={reduced} />
             </SceneBoundary>

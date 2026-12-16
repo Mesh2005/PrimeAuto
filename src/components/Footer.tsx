@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NAV, SITE } from "@/lib/site";
+import { MotionToggle } from "./MotionToggle";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export function Footer() {
@@ -8,7 +9,7 @@ export function Footer() {
       <footer className="bg-deep text-white">
         <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
           <div>
-            <p className="text-xl font-bold [font-stretch:115%]">{SITE.name}</p>
+            <p className="text-xl display">{SITE.name}</p>
             <p className="mt-2 max-w-sm text-white/75">Brand new and used vehicles, spares and machinery.</p>
             <p className="mt-5 text-white/75">{SITE.address}</p>
             <p className="text-white/75">Company number {SITE.companyNumber}</p>
@@ -34,7 +35,10 @@ export function Footer() {
           </ul>
         </div>
         <div className="border-t border-white/15">
-          <p className="wrap py-5 pr-24 text-sm text-white/70">© {new Date().getFullYear()} {SITE.legalName} All rights reserved.</p>
+          <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-4 text-sm text-white/70">
+            <p>© {new Date().getFullYear()} {SITE.legalName} All rights reserved.</p>
+            <div className="pr-20"><MotionToggle /></div>
+          </div>
         </div>
       </footer>
       <a

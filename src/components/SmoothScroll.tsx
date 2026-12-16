@@ -2,7 +2,7 @@
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { useReducedMotion } from "./Scene3D";
+import { useReducedMotion } from "@/lib/motion";
 
 let lenis: Lenis | null = null;
 
@@ -22,7 +22,7 @@ export function SmoothScroll() {
   useEffect(() => {
     if (reduced) return;
     // Links stop the glide, and each page starts fresh, so momentum never carries over.
-    const instance = new Lenis({ autoRaf: true, lerp: 0.11, anchors: true, stopInertiaOnNavigate: true });
+    const instance = new Lenis({ autoRaf: true, respectReducedMotion: false, lerp: 0.11, anchors: true, stopInertiaOnNavigate: true });
     lenis = instance;
     return () => {
       instance.destroy();

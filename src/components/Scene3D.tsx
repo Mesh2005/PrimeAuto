@@ -23,15 +23,3 @@ export function useOnScreen(ref: RefObject<HTMLElement | null>, margin = "0px") 
   }, [ref, margin]);
   return seen;
 }
-
-export function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const q = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(q.matches);
-    update();
-    q.addEventListener("change", update);
-    return () => q.removeEventListener("change", update);
-  }, []);
-  return reduced;
-}

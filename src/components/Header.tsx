@@ -91,7 +91,7 @@ export function Header() {
                   href={href}
                   onClick={() => setOpen(false)}
                   aria-current={path === href ? "page" : undefined}
-                  className="flex min-h-16 items-center text-2xl font-bold text-navy [font-stretch:115%] aria-[current=page]:text-mid"
+                  className="flex min-h-16 items-center text-2xl display text-navy aria-[current=page]:text-mid"
                 >
                   {label}
                 </Link>

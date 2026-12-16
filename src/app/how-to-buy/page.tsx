@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 
 // The car starts as a drawing, is checked halfway, and ends finished with its lamps on.
 const POSES: Pose[] = [
-  { az: 34, el: 14, dist: 8.2, y: 0.66, xray: 1, explode: 0, lamps: 0, machine: 0 },
-  { az: 8, el: 6, dist: 8.4, y: 0.66, xray: 0.5, explode: 0, lamps: 0, machine: 0 },
-  { az: 54, el: 7, dist: 7.8, y: 0.62, xray: 0, explode: 0, lamps: 1, machine: 0 },
+  { az: 34, el: 14, dist: 8.2, y: 0.66, xray: 1, explode: 0, lamps: 0 },
+  { az: 8, el: 6, dist: 8.4, y: 0.66, xray: 0.5, explode: 0, lamps: 0 },
+  { az: 54, el: 7, dist: 7.8, y: 0.62, xray: 0, explode: 0, lamps: 1 },
 ];
 
 export default function HowToBuy() {
