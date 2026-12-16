@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { exportHref } from "@/lib/site";
 import { SceneBoundary, useOnScreen, useReducedMotion } from "./Scene3D";
 import type { Route } from "./three/GlobeScene";
 
@@ -47,7 +48,7 @@ export function GlobeSection() {
               </button>
             ))}
           </div>
-          <Link href="/enquire" className="btn mt-8 bg-navy text-white hover:bg-blue">Ask about export</Link>
+          <Link href={exportHref(REGIONS[region].name)} className="btn mt-8 bg-navy text-white hover:bg-blue">Ask about export</Link>
         </div>
         <div ref={box} className="-mx-4 aspect-square max-h-[42rem] lg:mx-0 lg:w-full">
           {loaded.current && (

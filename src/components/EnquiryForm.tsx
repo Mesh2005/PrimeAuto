@@ -24,7 +24,7 @@ function compose(d: FormData) {
   const brand = BRAND_OPTIONS.find((b) => b.slug === v("brand"))?.name;
   const interest = INTERESTS.find((i) => i.slug === v("interest"))?.label;
   const rows: [string, string | undefined][] = [
-    ["Brand", brand], ["Interested in", interest], ["Model", v("model")], ["Budget", v("budget")],
+    ["Brand", brand], ["Interested in", interest], ["Ship to", v("destination")], ["Model", v("model")], ["Budget", v("budget")],
     ["Name", v("name")], ["Phone", v("phone")], ["Email", v("email")],
   ];
   const lines = rows.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`);
@@ -50,12 +50,13 @@ export function EnquiryForm() {
   const form = useRef<HTMLFormElement>(null);
   const refocus = useRef(false); // keep keyboard focus when the grid replaces the button
   const interestDefault = INTERESTS.some((i) => i.slug === interestParam) ? interestParam : "new";
+  const [interest, setInterest] = useState<string>(interestDefault);
 
   const [preview, setPreview] = useState("");
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const refreshPreview = () => form.current && setPreview(compose(new FormData(form.current)).text.trim());
   useEffect(() => setSlot(document.getElementById(PREVIEW_SLOT)), []);
-  useEffect(() => { refreshPreview(); }, [brand]);
+  useEffect(() => { refreshPreview(); }, [brand, interest]);
 
   function send(via: "WhatsApp" | "email") {
     if (!form.current) return;
@@ -143,10 +144,16 @@ export function EnquiryForm() {
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="interest" className="mb-1.5 block font-semibold">What do you need?</label>
-          <select id="interest" name="interest" defaultValue={interestDefault} className="field">
+          <select id="interest" name="interest" value={interest} onChange={(e) => setInterest(e.target.value)} className="field">
             {INTERESTS.map((i) => <option key={i.slug} value={i.slug}>{i.label}</option>)}
           </select>
         </div>
+        {interest === "export" && (
+          <div className="sm:col-span-2">
+            <label htmlFor="destination" className="mb-1.5 block font-semibold">Ship to <span className="font-normal text-muted">(country or region, optional)</span></label>
+            <input id="destination" name="destination" maxLength={80} defaultValue={params.get("to")?.slice(0, 80) ?? ""} className="field" />
+          </div>
+        )}
         <div>
           <label htmlFor="model" className="mb-1.5 block font-semibold">Model <span className="font-normal text-muted">(optional)</span></label>
           <input id="model" name="model" className="field" />

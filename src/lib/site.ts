@@ -43,11 +43,14 @@ export const BRANDS = [
 export const brandHref = (slug: string) => `/enquire?brand=${slug}`;
 export const interestHref = (slug: string) => `/enquire?interest=${slug}`;
 
+export const exportHref = (destination: string) => `/enquire?${new URLSearchParams({ interest: "export", to: destination })}`;
+
 export const INTERESTS = [
   { slug: "new", label: "Brand new vehicle" },
   { slug: "used", label: "Registered vehicle" },
   { slug: "spares", label: "Motor spares" },
   { slug: "machinery", label: "Machinery" },
+  { slug: "export", label: "Export to my country" },
   { slug: "other", label: "Something else" },
 ] as const;
 
