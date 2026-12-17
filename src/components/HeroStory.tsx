@@ -43,7 +43,7 @@ const NAV_LABELS = ["Welcome", "Checks", "Parts", "Handover"];
 const SECTION = "flex h-[125svh] flex-col";
 const PANEL = "wrap flex h-[calc(100svh-4.5rem)] flex-col justify-end pb-8 lg:justify-center lg:pb-24";
 
-const CAR_FILES = ["lamborghini-aventador-svj", "toyota-land-cruiser", "suzuki-swift"];
+const CAR_FILES = ["bmw-7-series", "toyota-land-cruiser-300", "mini-cooper-s"];
 
 export function HeroStory() {
   // Fetch the cars alongside the page rather than after its scripts have run.
@@ -124,7 +124,7 @@ export function HeroStory() {
             <ul className="flex overflow-hidden rounded-lg bg-white max-xl:hidden">
               {brands.map((b) => (
                 <li key={b.slug}>
-                  <Link href={brandHref(b.slug, title)} draggable={false} aria-label={`Enquire about a ${b.name} ${title === "SUV" ? title : title.toLowerCase()}`} className="flex h-11 w-14 cursor-pointer items-center justify-center p-2 transition-colors hover:bg-cyan/25">
+                  <Link href={brandHref(b.slug, { model: title })} draggable={false} aria-label={`Enquire about a ${b.name} ${title === "SUV" ? title : title.toLowerCase()}`} className="flex h-11 w-14 cursor-pointer items-center justify-center p-2 transition-colors hover:bg-cyan/25">
                     <BrandLogo slug={b.slug} still className="max-h-full max-w-full object-contain" />
                   </Link>
                 </li>

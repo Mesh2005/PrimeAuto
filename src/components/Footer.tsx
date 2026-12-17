@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NAV, SITE } from "@/lib/site";
+import { BackToTop } from "./BackToTop";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 const LINK = "inline-flex min-h-9 items-center text-white/85 underline-offset-4 hover:text-white hover:underline";
@@ -37,9 +38,10 @@ export function Footer() {
         <div className="border-t border-white/15">
           <div className="wrap py-4 text-sm text-white/70">
             {/* The gap on the right keeps the text clear of the chat and WhatsApp buttons */}
-            <div className="flex flex-wrap gap-x-8 gap-y-1 pr-20">
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-1 pr-20">
               <p>© {new Date().getFullYear()} {SITE.legalName} All rights reserved.</p>
               <p>Powered by <span className="font-semibold text-white">Codez Global Pvt Ltd</span></p>
+              <BackToTop />
             </div>
           </div>
         </div>

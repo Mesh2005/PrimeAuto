@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { CAR_PAINTS } from "@/lib/site";
 import { plateTexture } from "./carTextures";
 
 type Uniform = { value: number };
@@ -64,20 +63,18 @@ export function createFinishes(paint: string, scan?: Uniform) {
     lens: std({ color: "#8ea2b5", roughness: 0.04, transparent: true, opacity: 0.22, depthWrite: false }),
     lampF: std({ color: "#e9f2f8", roughness: 0.2, emissive: "#d9f1ff" }),
     lampR: std({ color: "#4a0006", roughness: 0.16, emissive: "#ff0010" }),
+    plates: std({ map: plate, roughness: 0.45 }),
   };
   if (scan) for (const [name, m] of Object.entries(shell)) clipAtScan(m, scan, name === "paint" ? 1 : name === "gloss" ? 0.45 : 0);
   const wheels = {
     gloss: std({ vertexColors: true, roughness: 0.24, metalness: 0.3 }),
     trim: std({ vertexColors: true, roughness: 0.84 }),
     metal: std({ vertexColors: true, metalness: 1, roughness: 0.26 }),
-    accent: std({ color: CAR_PAINTS.red, metalness: 0.3, roughness: 0.34 }),
   };
-  const plates = std({ map: plate, roughness: 0.45 });
   const target = new THREE.Color();
   return {
     shell: shell as typeof shell & Record<string, THREE.Material>,
     wheels: wheels as Record<string, THREE.Material>,
-    plates,
     /** Call every frame: blends towards the chosen colour. */
     repaint(colour: string, dt: number) {
       shell.paint.color.lerp(target.set(colour), 1 - Math.exp(-Math.min(dt, 0.05) * 5));
@@ -88,7 +85,7 @@ export function createFinishes(paint: string, scan?: Uniform) {
       shell.lampR.emissiveIntensity = 0.1 + on * 0.75;
     },
     dispose() {
-      [...Object.values(shell), ...Object.values(wheels), plates, plate].forEach((x) => x.dispose());
+      [...Object.values(shell), ...Object.values(wheels), plate].forEach((x) => x.dispose());
     },
   };
 }

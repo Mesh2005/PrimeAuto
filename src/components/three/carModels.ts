@@ -1,12 +1,14 @@
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 /**
  * The three real cars, in metres, nose towards +x, standing on y = 0. Each file holds one mesh per
  * part and finish, named `part_finish`, plus one wheel per size modelled around its own hub.
- * Makers and licences are listed in MODEL_CREDITS.
+ * Makers and licences are listed in public/models/CREDITS.txt.
  */
 type Wheel = { part: string; x: number; y: number; z: number };
+/** `tilt` leans the plate back, in radians */
 type Plate = { x: number; y: number; w: number; tilt?: number };
 type Model = {
   url: string;
@@ -19,38 +21,38 @@ type Model = {
 };
 
 export const MODELS = {
-  lamborghini: {
-    url: "/models/lamborghini-aventador-svj.glb",
-    half: 2.471,
-    width: 2.03,
+  bmw: {
+    url: "/models/bmw-7-series.glb",
+    half: 2.696,
+    width: 1.96,
     wheels: [
-      { part: "wheelF", x: 1.253, y: 0.331, z: 0.853 },
-      { part: "wheelR", x: -1.478, y: 0.365, z: 0.852 },
+      { part: "wheel", x: 1.726, y: 0.356, z: 0.853 },
+      { part: "wheel", x: -1.524, y: 0.356, z: 0.853 },
     ],
-    plates: [],
-    lamp: [2.12, 0.56, 0.67],
+    plates: [{ x: 2.652, y: 0.295, w: 0.46 }, { x: -2.659, y: 0.498, w: 0.48, tilt: 0.262 }],
+    lamp: [2.5, 0.8, 0.68],
   },
   landCruiser: {
-    url: "/models/toyota-land-cruiser.glb",
-    half: 2.475,
+    url: "/models/toyota-land-cruiser-300.glb",
+    half: 2.493,
     width: 1.98,
     wheels: [
-      { part: "wheel", x: 1.534, y: 0.406, z: 0.809 },
-      { part: "wheel", x: -1.305, y: 0.406, z: 0.809 },
+      { part: "wheel", x: 1.508, y: 0.408, z: 0.829 },
+      { part: "wheel", x: -1.308, y: 0.408, z: 0.829 },
     ],
-    plates: [{ x: 2.464, y: 0.685, w: 0.48 }, { x: -2.366, y: 0.925, w: 0.48, tilt: 0.08 }],
-    lamp: [2.4, 0.99, 0.66],
+    plates: [{ x: 2.491, y: 0.412, w: 0.48 }, { x: -2.41, y: 0.959, w: 0.48, tilt: 0.072 }],
+    lamp: [2.33, 1.03, 0.72],
   },
-  swift: {
-    url: "/models/suzuki-swift.glb",
-    half: 1.923,
-    width: 1.74,
+  mini: {
+    url: "/models/mini-cooper-s.glb",
+    half: 1.938,
+    width: 1.73,
     wheels: [
-      { part: "wheel", x: 1.124, y: 0.328, z: 0.748 },
-      { part: "wheel", x: -1.333, y: 0.328, z: 0.748 },
+      { part: "wheel", x: 1.168, y: 0.308, z: 0.739 },
+      { part: "wheel", x: -1.32, y: 0.308, z: 0.739 },
     ],
-    plates: [{ x: 1.924, y: 0.495, w: 0.42 }, { x: -1.896, y: 0.488, w: 0.42, tilt: 0.17 }],
-    lamp: [1.84, 0.78, 0.65],
+    plates: [{ x: 1.937, y: 0.49, w: 0.46 }, { x: -1.809, y: 0.769, w: 0.46, tilt: 0.166 }],
+    lamp: [1.66, 0.74, 0.58],
   },
 } satisfies Record<string, Model>;
 
@@ -75,6 +77,10 @@ function unpack({ geometry, matrix }: THREE.Mesh) {
   return out;
 }
 
+/** Front and rear number plates, in car coordinates like everything else. */
+const platesOf = ({ plates }: Model) =>
+  mergeGeometries(plates.map(({ x, y, w, tilt = 0 }) => new THREE.PlaneGeometry(w, w * 0.22).rotateX(-tilt).rotateY((Math.sign(x) * Math.PI) / 2).translate(x, y, 0)));
+
 export function useCarParts(name: ModelName): CarParts {
   const { scene } = useGLTF(MODELS[name].url, false, true);
   let parts = ready.get(scene);
@@ -86,6 +92,7 @@ export function useCarParts(name: ModelName): CarParts {
       const [part, finish] = child.name.split("_");
       (parts[part] ??= {})[finish] = unpack(child);
     }
+    parts.body.plates = platesOf(MODELS[name]);
     ready.set(scene, parts);
   }
   return parts;

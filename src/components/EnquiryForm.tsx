@@ -2,12 +2,12 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BRANDS, INTERESTS, SITE, UNIQUE_BRAND_GROUPS } from "@/lib/site";
+import { BRANDS, INTERESTS, MACHINERY_BRANDS, SITE, UNIQUE_BRAND_GROUPS } from "@/lib/site";
 import { BrandLogo } from "./BrandLogo";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 type Errors = Partial<Record<"name" | "phone" | "email" | "message", string>>;
-const BRAND_OPTIONS = [...BRANDS, { slug: "other", name: "Another brand" }];
+const BRAND_OPTIONS = [...BRANDS, ...MACHINERY_BRANDS, { slug: "other", name: "Another brand" }];
 
 function validate(d: FormData): Errors {
   const v = (k: string) => String(d.get(k) ?? "").trim();
@@ -30,7 +30,7 @@ function compose(d: FormData) {
   const lines = rows.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`);
   return {
     subject: `Website enquiry${brand ? `: ${brand}` : ""}`,
-    text: ["Hello Prime Auto, I have an enquiry.", "", ...lines, "", v("message")].join("\n"),
+    text: ["Hello Primeline Auto, I have an enquiry.", "", ...lines, "", v("message")].join("\n"),
   };
 }
 
@@ -53,6 +53,7 @@ function Form({ params }: { params: URLSearchParams }) {
   const form = useRef<HTMLFormElement>(null);
   const interestDefault = INTERESTS.some((i) => i.slug === interestParam) ? interestParam : "new";
   const [interest, setInterest] = useState<string>(interestDefault);
+  const forExport = params.has("to"); // came from an export link
 
   const [preview, setPreview] = useState("");
   const [slot, setSlot] = useState<HTMLElement | null>(null);
@@ -114,6 +115,9 @@ function Form({ params }: { params: URLSearchParams }) {
               {g.brands.map((b) => <option key={b.slug} value={b.slug}>{b.name}</option>)}
             </optgroup>
           ))}
+          <optgroup label="Machinery and trucks">
+            {MACHINERY_BRANDS.map((b) => <option key={b.slug} value={b.slug}>{b.name}</option>)}
+          </optgroup>
           <option value="other">Another brand</option>
         </select>
       </div>
@@ -125,7 +129,7 @@ function Form({ params }: { params: URLSearchParams }) {
             {INTERESTS.map((i) => <option key={i.slug} value={i.slug}>{i.label}</option>)}
           </select>
         </div>
-        {interest === "export" && (
+        {forExport && (
           <div className="sm:col-span-2">
             <label htmlFor="destination" className="mb-1.5 block font-semibold">Ship to <span className="font-normal text-muted">(country or region, optional)</span></label>
             <input id="destination" name="destination" maxLength={80} defaultValue={given("to", 80)} className="field" />

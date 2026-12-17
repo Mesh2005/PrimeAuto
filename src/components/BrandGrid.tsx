@@ -1,29 +1,49 @@
 import Link from "next/link";
 import { BrandLogo } from "./BrandLogo";
-import { BRAND_GROUPS, UNIQUE_BRAND_GROUPS, brandHref, type Brand } from "@/lib/site";
+import { BRAND_GROUPS, MACHINERY_GROUPS, UNIQUE_BRAND_GROUPS, brandHref, type Brand } from "@/lib/site";
 
 const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4";
 
 /** Opens the enquiry form with that brand already chosen. */
-function BrandTile({ brand, model, still }: { brand: Brand; model?: string; still?: boolean }) {
+function BrandTile({ brand, model, interest, still }: { brand: Brand & { makes?: string }; model?: string; interest?: string; still?: boolean }) {
   return (
-    <li>
+    // Logo and name each take a row of the grid, so they line up across neighbouring tiles.
+    <li className="row-span-2 grid grid-rows-subgrid gap-y-0">
       <Link
-        href={brandHref(brand.slug, model)}
-        aria-label={`Enquire about ${brand.name}${model ? ` ${model.toLowerCase()}s` : ""}`}
-        className="group flex h-full flex-col rounded-xl border border-line bg-white transition-colors hover:border-mid"
+        href={brandHref(brand.slug, { model, interest })}
+        aria-label={`Enquire about ${brand.name}${brand.makes ? `, ${brand.makes}` : model && !interest ? ` ${model.toLowerCase()}s` : ""}`}
+        className="group row-span-2 grid grid-rows-subgrid gap-y-0 rounded-xl border border-line bg-white transition-colors hover:border-mid"
       >
         <span className="flex h-32 items-center justify-center px-6 sm:h-40">
           <BrandLogo slug={brand.slug} still={still} lazy className="max-h-16 w-full max-w-36 object-contain transition-transform duration-300 group-hover:scale-110 sm:max-h-20" />
         </span>
-        <span className="mt-auto flex min-h-12 items-center justify-between gap-2 rounded-b-[0.7rem] border-t border-line px-4 py-2 font-semibold leading-tight text-navy transition-colors group-hover:border-mid group-hover:bg-mid group-hover:text-white">
-          {brand.name}
+        <span className="flex min-h-12 items-center justify-between gap-2 rounded-b-[0.7rem] border-t border-line px-4 py-2 font-semibold leading-tight text-navy transition-colors group-hover:border-mid group-hover:bg-mid group-hover:text-white">
+          <span>
+            {brand.name}
+            {brand.makes && <span className="mt-1 block text-sm font-normal leading-snug text-muted transition-colors group-hover:text-white/90">{brand.makes}</span>}
+          </span>
           <svg viewBox="0 0 20 20" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M4 10h12M11 5l5 5-5 5" />
           </svg>
         </span>
       </Link>
     </li>
+  );
+}
+
+/** Machinery and truck brands by category, for the Machinery page. */
+export function MachineryBrands() {
+  return (
+    <div className="grid gap-12 lg:gap-16">
+      {MACHINERY_GROUPS.map((g) => (
+        <section key={g.slug} id={g.slug} aria-labelledby={`${g.slug}-title`} className="scroll-mt-6">
+          <h3 id={`${g.slug}-title`} className="mb-5 text-[clamp(1.4rem,2.4vw,1.9rem)] text-navy">{g.title}</h3>
+          <ul className={`${GRID} ${g.brands.length % 5 ? "" : "xl:grid-cols-5"}`}>
+            {g.brands.map((b) => <BrandTile key={b.slug} brand={b} model={g.model} interest="machinery" />)}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }
 
@@ -46,7 +66,7 @@ export function CategoryCards() {
           </Link>
         </li>
       ))}
-      <li>
+      <li className="sm:max-lg:col-span-2 lg:col-span-2">
         <Link href="/brands" className="flex h-full min-h-28 flex-col justify-end rounded-xl bg-navy p-5 text-white transition-colors hover:bg-blue">
           <span className="text-xl display">See all brands</span>
           <span className="mt-1 text-white/85">Cars and trucks, by country</span>

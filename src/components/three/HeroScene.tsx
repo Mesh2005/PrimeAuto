@@ -17,8 +17,8 @@ export type HeroInput = {
 
 type Shot = { az: number; el: number; dist: number; y: number; x: number; z: number };
 // Camera angle for each chapter. az 0 looks at the car's side, 90 at its nose; x and z are the spot it looks at.
-const LINE_UP: Shot = { az: 73, el: 8, dist: 11.8, y: 0.78, x: -1, z: 0 };
-const LINE_UP_TALL: Shot = { az: 73, el: 9, dist: 14.6, y: 0.78, x: -1, z: 0 };
+const LINE_UP: Shot = { az: 73, el: 8, dist: 13.2, y: 0.78, x: -1, z: -0.15 };
+const LINE_UP_TALL: Shot = { az: 73, el: 9, dist: 15.2, y: 0.78, x: -1, z: 0 };
 const SHOTS: Shot[] = [
   LINE_UP,
   { az: 8, el: 5, dist: 9.4, y: 0.66, x: 0, z: 0 },
@@ -31,14 +31,14 @@ const ARRIVE = 2.9;
 const RUN_UP = 24;
 
 /**
- * Where the other two park, each in its own lane beside the sports car. `delay` holds them back
+ * Where the other two park, each in its own lane beside the sedan. `delay` holds them back
  * on the way in, `leave` is the stretch of the first chapter in which they drive off.
  */
 const COMPANIONS = [
-  { model: "landCruiser", x: -3, z: 2.5, delay: 0.45, leave: [0.1, 0.62] },
-  { model: "swift", x: -2.3, z: -2.95, delay: 0.85, leave: [0.04, 0.56] },
+  { model: "landCruiser", x: -3, z: 2.4, delay: 0.45, leave: [0.1, 0.62] },
+  { model: "mini", x: -2, z: -3.2, delay: 0.85, leave: [0.04, 0.56] },
 ] as const;
-preloadCars("landCruiser", "swift");
+preloadCars("landCruiser", "mini");
 const DRIVE_OFF = 17;
 const LAST_IN = ARRIVE + COMPANIONS[1].delay;
 
@@ -96,7 +96,7 @@ function Beams({ model, strength }: { model: ModelName; strength: { value: numbe
 }
 
 /** Spot on the floor just ahead of each nose, where its caption sits. */
-const CAPTION_SPOTS = [MODELS.lamborghini, ...COMPANIONS.map(({ model }) => MODELS[model])].map(({ half }) => half + 0.3);
+const CAPTION_SPOTS = [MODELS.bmw, ...COMPANIONS.map(({ model }) => MODELS[model])].map(({ half }) => half + 0.3);
 const spot = new THREE.Vector3();
 
 type RigProps = {
@@ -171,7 +171,7 @@ function Rig({ input, captions, paints, reduced }: RigProps) {
     const aspect = size.width / size.height;
     const wide = !tall;
     // Beside the copy there is room for three cars only on a wide window, so step back on smaller ones.
-    const dist = mix("dist") * (wide ? Math.max(1, 1.62 / aspect, 1 + (1400 / size.width - 1) * (1 - ramp(c, 0, 1))) : Math.min(2.1, 1.12 / aspect));
+    const dist = mix("dist") * (wide ? Math.max(1, 1.62 / aspect, 1 + (1440 / size.width - 1) * 1.25 * (1 - ramp(c, 0, 1))) : Math.min(2.1, 1.12 / aspect));
     const y = mix("y");
     const x = mix("x");
     const z = mix("z");
@@ -210,7 +210,7 @@ function Rig({ input, captions, paints, reduced }: RigProps) {
     <group ref={stand}>
       <group ref={car}>
         <Car state={state} paint={paints[0]} />
-        <Beams model="lamborghini" strength={beams} />
+        <Beams model="bmw" strength={beams} />
       </group>
       {COMPANIONS.map(({ model, z }, i) => (
         <group key={model} ref={(el) => { others.current[i] = el; }} position-z={z}>

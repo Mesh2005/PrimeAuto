@@ -33,10 +33,10 @@ export function Header() {
   return (
     <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-40 border-b border-line bg-white">
       <div className="wrap flex h-18 items-center justify-between gap-6">
-        <Link href="/" className="flex items-center gap-3" aria-label="Prime Auto International, home">
+        <Link href="/" className="flex items-center gap-3" aria-label="Primeline Auto International, home">
           <Image src="/logo-mark-transparent.png" alt="" width={663} height={280} priority sizes="110px" className="h-10 w-auto" />
           <span className="text-[0.95rem] font-bold leading-[1.15] text-navy [font-stretch:112%]">
-            Prime Auto
+            Primeline Auto
             <br />
             International
           </span>

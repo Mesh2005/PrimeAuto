@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "skills": {
+    "ace-step": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "ace-step/SKILL.md",
+      "computedHash": "05d1114168588c00710416b393fb054c22e019ad3b8a2afc1ca5dbc9bf1ee164"
+    },
+    "ai-avatar-video": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "ai-avatar-video/SKILL.md",
+      "computedHash": "d16c4d30049bbd87b94c4e66a10cbd89f0d1dbb62544fb771c68deeb41ddce7e"
+    },
+    "ai-image-generation": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "ai-image-generation/SKILL.md",
+      "computedHash": "06f41b40b32a080bc38536156b80a7d4a3175e1b1eeece55fc125e54bee467f3"
+    },
+    "ai-music": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "ai-music/SKILL.md",
+      "computedHash": "8f9d13767c92d5880914a92ea0c7c723f43003e4ed86f1590737535b3493868d"
+    },
+    "ai-video-generation": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "ai-video-generation/SKILL.md",
+      "computedHash": "a23d1ed6537a9a0543bb39fc9b3c3eaccff2c67062e906a6fd324129520faf94"
+    },
+    "controlnet-pose": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "controlnet-pose/SKILL.md",
+      "computedHash": "5ea3816317d1661d1bbd6d5d6f9db80b29b473f9ebb2ee13bab1d67b188aad23"
+    },
+    "elevenlabs-music-generation": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "elevenlabs-music-generation/SKILL.md",
+      "computedHash": "d86973f0066ea652a66e7d81fa78b30ef11a0f1cddd7855fd713244ba16d9df4"
+    },
+    "face-swap": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "face-swap/SKILL.md",
+      "computedHash": "e4d61aad08ccadf23cf5429535490bcb7041774c6252bfc483fc884b5d7b0b7d"
+    },
+    "flux-2-klein": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "flux-2-klein/SKILL.md",
+      "computedHash": "6b02c995ed50c34d7df0184b53d79d7c68b06d915dddb8aab119d511a0ef2b98"
+    },
+    "flux-kontext": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "flux-kontext/SKILL.md",
+      "computedHash": "b12a895c4fc746c4cb82249a5aa97f527b78ea9bd04eee8dc264b4a67e7122fe"
+    },
+    "gpt-image-2": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "gpt-image-2/SKILL.md",
+      "computedHash": "e1647bdf96f4c5e26e485366967a2ed4389c73930a2fe7737abc7f52eab8d22a"
+    },
+    "gpt-image-edit": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "gpt-image-edit/SKILL.md",
+      "computedHash": "009adeb99a5f985e382d0eed3c3c90fc72b168201c6eceba25d8cb2605bc639e"
+    },
+    "happyhorse-1-0": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "happyhorse-1-0/SKILL.md",
+      "computedHash": "7de2841fb65a970d26ddf8ef53e1ecb79b59c79bb8db407dc2a7c438d4110db7"
+    },
+    "image-edit": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "image-edit/SKILL.md",
+      "computedHash": "9200d5fda0755433f7b0f4b706c08ad3017108f641bdd13d08d101b6f87c3843"
+    },
+    "image-inpainting": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "image-inpainting/SKILL.md",
+      "computedHash": "e5c5bde3a7eccc45636cd9963d68b0989071ba7b7cabc229f1caf208a151b363"
+    },
+    "image-outpainting": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "image-outpainting/SKILL.md",
+      "computedHash": "1bc3e26711c935463c9b0d64c69209cc200c89bd9cb31f4c9f78396122cd5805"
+    },
+    "image-to-video": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "image-to-video/SKILL.md",
+      "computedHash": "ff4a666a6db5af1c3aefe40c6379dd445177cfaa2bd51a1834c4ccf476ffd882"
+    },
+    "kling-3-0": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "kling-3-0/SKILL.md",
+      "computedHash": "7945e3ee487f995d78765dfdd2e0a6b579fb86e8fbe7c1029a00d85bf208da19"
+    },
+    "lipsync": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "lipsync/SKILL.md",
+      "computedHash": "a2dcb39b46736c170437ed18d57ff5e487c890401629a5237d91ede0cfd5b5f8"
+    },
+    "nano-banana-2": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "nano-banana-2/SKILL.md",
+      "computedHash": "bd54876d7d58a56eb64c3279dedc9894d0266ffa4cbf1c110fbfc91597abbb3c"
+    },
+    "nano-banana-edit": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "nano-banana-edit/SKILL.md",
+      "computedHash": "afa784079e20973f131ccc306e33b1e443c9e32ccdc8ce77b7429285b964f48b"
+    },
+    "relight": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "relight/SKILL.md",
+      "computedHash": "654f9deb3e3b2d124c6548bf6d6029ac26bc295fb126e77dbb255152cb2478ad"
+    },
+    "runcomfy-cli": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "runcomfy-cli/SKILL.md",
+      "computedHash": "07d5087dffd6fe2a651908e305eb858d5274066ae00cf48440aa4b1a891efc0c"
+    },
+    "seedance-v2": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "seedance-v2/SKILL.md",
+      "computedHash": "a73a04a285a6589b5544600c4dcc1b864cf53cbff39f555a91b61e5e2531fe88"
+    },
+    "video-edit": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "video-edit/SKILL.md",
+      "computedHash": "f5e3dae395e536ff13fb2f66c20bbe84120739c161ff4a95b9c9e168b4d84105"
+    },
+    "video-extend": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "video-extend/SKILL.md",
+      "computedHash": "3cc1f2883788607f6647e27182694f6446c017ef269658597af5066f2c613242"
+    },
+    "video-inpainting": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "video-inpainting/SKILL.md",
+      "computedHash": "76535b7590547b844bea8aefa99558d5568bf87bc185e007b83e2858415b17da"
+    },
+    "video-outpainting": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "video-outpainting/SKILL.md",
+      "computedHash": "e48b2084b456716d6ed9f7d06c6b4a87c5e6f6840c7cfd44314f1d509e42b464"
+    },
+    "wan-2-7": {
+      "source": "doany-ai/skills",
+      "sourceType": "github",
+      "skillPath": "wan-2-7/SKILL.md",
+      "computedHash": "2059986eadd0f8baf502d833c416c084a8fea4cd3b9b3f6c7249db2c9dd0b9f9"
+    }
+  }
+}

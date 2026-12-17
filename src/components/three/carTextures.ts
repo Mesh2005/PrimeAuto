@@ -24,7 +24,7 @@ export const plateTexture = () =>
     c.font = "700 132px Arial, sans-serif";
     c.textAlign = "center";
     c.textBaseline = "middle";
-    c.fillText("PRIME AUTO", 512, 120, 900);
+    c.fillText("PRIMELINE AUTO", 512, 120, 900);
   });
 
 /** The flare around a lit headlamp. */
@@ -37,34 +37,4 @@ export const flareTexture = () =>
     g.addColorStop(1, "rgba(120,190,255,0)");
     c.fillStyle = g;
     c.fillRect(0, 0, 128, 128);
-  });
-
-export const screenTexture = () =>
-  draw(512, 256, (c) => {
-    c.fillStyle = "#06182f";
-    c.fillRect(0, 0, 512, 256);
-    c.strokeStyle = "#1a4a7c";
-    c.lineWidth = 5;
-    for (const [x1, y1, x2, y2] of [[0, 60, 330, 20], [0, 150, 330, 190], [70, 0, 110, 256], [220, 0, 190, 256]]) {
-      c.beginPath();
-      c.moveTo(x1, y1);
-      c.lineTo(x2, y2);
-      c.stroke();
-    }
-    c.strokeStyle = "#3eb6e8";
-    c.lineWidth = 11;
-    c.beginPath();
-    c.moveTo(40, 256);
-    c.lineTo(96, 166);
-    c.lineTo(202, 178);
-    c.lineTo(214, 36);
-    c.stroke();
-    c.fillStyle = "#0d2f57";
-    c.fillRect(336, 0, 176, 256);
-    c.fillStyle = "#e8f4fc";
-    c.font = "700 64px Arial, sans-serif";
-    c.fillText("21°", 366, 92);
-    c.fillStyle = "#3eb6e8";
-    c.fillRect(366, 136, 112, 9);
-    c.fillRect(366, 172, 74, 9);
   });

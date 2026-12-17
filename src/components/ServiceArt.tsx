@@ -223,7 +223,7 @@ function MachineryArt() {
         <path d="M306 340 L428 150 C434 142 442 138 452 138 L590 154 L589 162 L456 150 C446 149 440 153 435 160 L322 346Z" fill={AMBER.light} />
         <path d="M346 354 L445 194 C450 186 456 182 466 182 L586 184 L587 177 L462 173 C450 173 444 178 438 187 L336 350Z" fill={AMBER.dark} />
         <path d="M330 320 L428 168 C434 158 444 158 452 159 L566 168" fill="none" stroke="#0b1018" strokeWidth="3.5" />
-        <text transform="translate(464 170) rotate(5)" className="display" fontSize="15" fill="#062a5c">PRIME AUTO</text>
+        <text transform="translate(464 169) rotate(5)" className="display" fontSize="11.5" fill="#062a5c">PRIMELINE AUTO</text>
         <Ram from={[338, 372]} to={[426, 224]} w={18} />
         <Ram from={[448, 132]} to={[582, 122]} w={15} />
         <g className="art-stick">

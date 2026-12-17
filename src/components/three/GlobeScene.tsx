@@ -6,10 +6,12 @@ import { Preload } from "@react-three/drei";
 import { SettledCanvas } from "./SettledCanvas";
 import dots from "@/lib/land-dots.json";
 
-const HOME = { lat: 7.48, lng: 80.36 };
+/** Dubai, where exports set off. */
+const HOME = { lat: 25.2, lng: 55.27 };
+const spot = new THREE.Vector3();
 export type Place = { lat: number; lng: number };
 export type Route = Place & { region: number };
-type GlobeProps = { routes: Route[]; region: number; focus: Place; reduced: boolean };
+type GlobeProps = { /** label to keep beside Dubai */ origin: React.RefObject<HTMLElement | null>; routes: Route[]; region: number; focus: Place; reduced: boolean };
 
 function toVec(lat: number, lng: number, r = 1) {
   const phi = THREE.MathUtils.degToRad(90 - lat);
@@ -25,7 +27,7 @@ function Arc({ route, active, reduced, index }: { route: Route; active: boolean;
     const axis = a.clone().cross(b).normalize();
     const pts = Array.from({ length: 49 }, (_, i) => {
       const t = i / 48;
-      return a.clone().applyAxisAngle(axis, angle * t).multiplyScalar(1.004 + Math.sin(t * Math.PI) * Math.min(0.42, angle * 0.2));
+      return a.clone().applyAxisAngle(axis, angle * t).multiplyScalar(1.004 + Math.sin(t * Math.PI) * Math.min(0.24, angle * 0.2));
     });
     return {
       geometry: new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 96, 0.0052, 8),
@@ -57,7 +59,7 @@ function Arc({ route, active, reduced, index }: { route: Route; active: boolean;
   );
 }
 
-function Globe({ routes, region, focus, reduced }: GlobeProps) {
+function Globe({ origin, routes, region, focus, reduced }: GlobeProps) {
   const group = useRef<THREE.Group>(null);
   const ring = useRef<THREE.Mesh>(null);
 
@@ -84,12 +86,13 @@ function Globe({ routes, region, focus, reduced }: GlobeProps) {
   );
   useEffect(() => () => { points.dispose(); dotMaterial.dispose(); }, [points, dotMaterial]);
 
-  // Turn so the midpoint between Sri Lanka and the chosen region faces the viewer.
+  // Turn so the midpoint between Dubai and the chosen region faces the viewer.
   const goal = useMemo(() => {
     const mid = toVec(HOME.lat, HOME.lng).add(toVec(focus.lat, focus.lng)).normalize();
     return { y: -Math.atan2(mid.x, mid.z), x: Math.asin(mid.y) * 0.75 };
   }, [focus]);
 
+  const home = useMemo(() => toVec(HOME.lat, HOME.lng, 1.006), []);
   useFrame(({ clock, gl, size, camera }, dt) => {
     const g = group.current;
     if (!g) return;
@@ -99,6 +102,16 @@ function Globe({ routes, region, focus, reduced }: GlobeProps) {
     g.rotation.x += (goal.x - g.rotation.x) * k;
     dotMaterial.uniforms.uSize.value = (Math.min(size.width, size.height) / 118) * gl.getPixelRatio();
     camera.position.z = 4.9 * Math.max(1, size.height / size.width);
+    if (origin.current) {
+      g.updateMatrixWorld();
+      g.localToWorld(spot.copy(home));
+      const facing = spot.z > 0.15; // hidden once Dubai turns out of sight
+      spot.project(camera);
+      origin.current.style.visibility = facing ? "visible" : "hidden";
+      const x = (spot.x * 0.5 + 0.5) * size.width;
+      const side = x > size.width - 90 ? "calc(-100% - 0.9rem)" : "0.9rem"; // to the left when there is no room on the right
+      origin.current.style.transform = `translate(${x.toFixed(1)}px, ${((0.5 - spot.y * 0.5) * size.height).toFixed(1)}px) translate(${side}, -50%)`;
+    }
     if (ring.current && !reduced) {
       const t = (clock.elapsedTime * 0.5) % 1;
       ring.current.scale.setScalar(1 + t * 2.6);
@@ -106,7 +119,6 @@ function Globe({ routes, region, focus, reduced }: GlobeProps) {
     }
   });
 
-  const home = useMemo(() => toVec(HOME.lat, HOME.lng, 1.006), []);
   const homeQ = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), home.clone().normalize()), [home]);
 
   return (

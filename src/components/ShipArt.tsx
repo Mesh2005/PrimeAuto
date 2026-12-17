@@ -34,7 +34,7 @@ export function ShipArt() {
   }, [near, covered, reduced]);
 
   return (
-    <div ref={box} role="img" aria-label="A Prime Auto container ship at sea, loaded with containers" className="relative aspect-[18/13] max-h-[min(72svh,40rem)] w-full overflow-hidden rounded-3xl bg-[#9fc0da]">
+    <div ref={box} role="img" aria-label="A Primeline Auto container ship at sea, loaded with containers" className="relative aspect-[18/13] max-h-[min(72svh,40rem)] w-full overflow-hidden rounded-3xl bg-[#9fc0da]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/ship.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
       {wanted && !reduced && (

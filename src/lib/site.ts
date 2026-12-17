@@ -1,6 +1,7 @@
 /** All company facts and page copy that repeat across the site live here. */
 export const SITE = {
-  name: "Prime Auto International",
+  name: "Primeline Auto International",
+  /** The registered company name, shown with the copyright line. Change it only if the registration changes. */
   legalName: "Prime Auto International (Pvt) Ltd.",
   url: "https://primeautointernational.com",
   description:
@@ -19,6 +20,7 @@ export const SITE = {
 
 export const NAV = [
   { label: "Brands", href: "/brands" },
+  { label: "Machinery", href: "/machinery" },
   { label: "Services", href: "/services" },
   { label: "How to Buy", href: "/how-to-buy" },
   { label: "About", href: "/about" },
@@ -32,8 +34,6 @@ const brand = (slug: string, name: string): Brand => ({ slug, name });
 const toyota = brand("toyota", "Toyota");
 const nissan = brand("nissan", "Nissan");
 const mazda = brand("mazda", "Mazda");
-const fiat = brand("fiat", "Fiat");
-const ferrari = brand("ferrari", "Ferrari");
 const astonMartin = brand("aston-martin", "Aston Martin");
 
 /** Brands by category, in page order. A brand may sit in more than one. */
@@ -62,7 +62,8 @@ export const BRAND_GROUPS: { slug: string; title: string; model?: string; brands
     title: "European",
     brands: [
       brand("volkswagen", "Volkswagen"), brand("mercedes", "Mercedes-Benz"), brand("bmw", "BMW"), brand("audi", "Audi"), brand("peugeot", "Peugeot"), brand("renault", "Renault"),
-      fiat, brand("volvo", "Volvo"), brand("skoda", "Škoda"), ferrari, astonMartin,
+      brand("volvo", "Volvo"), brand("skoda", "Škoda"), brand("ferrari", "Ferrari"), brand("lamborghini", "Lamborghini"), brand("maserati", "Maserati"),
+      brand("alfa-romeo", "Alfa Romeo"), brand("fiat", "Fiat"), brand("lancia", "Lancia"), brand("pagani", "Pagani"), brand("iveco", "Iveco"), astonMartin,
     ],
   },
   {
@@ -71,14 +72,6 @@ export const BRAND_GROUPS: { slug: string; title: string; model?: string; brands
     brands: [
       brand("land-rover", "Land Rover"), brand("jaguar", "Jaguar"), astonMartin, brand("bentley", "Bentley"),
       brand("rolls-royce", "Rolls-Royce"), brand("mini", "MINI"), brand("mclaren", "McLaren"), brand("vauxhall", "Vauxhall"),
-    ],
-  },
-  {
-    slug: "italian",
-    title: "Italian",
-    brands: [
-      ferrari, brand("lamborghini", "Lamborghini"), fiat, brand("alfa-romeo", "Alfa Romeo"),
-      brand("maserati", "Maserati"), brand("lancia", "Lancia"), brand("pagani", "Pagani"), brand("iveco", "Iveco"),
     ],
   },
   {
@@ -101,39 +94,77 @@ export const UNIQUE_BRAND_GROUPS = BRAND_GROUPS.map((group, i) => ({
 
 export const BRANDS = UNIQUE_BRAND_GROUPS.flatMap((g) => g.brands);
 
+type Maker = Brand & { makes?: string };
+const maker = (slug: string, name: string, makes?: string): Maker => ({ slug, name, makes });
+
+/** Brands on the Machinery page. Logos go in public/brands, as for cars. A slug used above shares that brand's logo. */
+export const MACHINERY_GROUPS: { slug: string; title: string; model?: string; brands: Maker[] }[] = [
+  {
+    slug: "japanese-machinery",
+    title: "Japanese machinery",
+    brands: [
+      maker("komatsu", "Komatsu", "Construction and mining equipment"),
+      maker("kubota", "Kubota", "Agricultural and construction machinery"),
+      maker("hitachi", "Hitachi", "Construction machinery and excavators"),
+      maker("yanmar", "Yanmar", "Engines and compact equipment"),
+      maker("mazak", "Mazak", "CNC machine tools and machining"),
+      maker("fanuc", "FANUC", "Factory automation and robotics"),
+      maker("kobelco", "Kobelco", "Cranes and hydraulic excavators"),
+      maker("takeuchi", "Takeuchi", "Compact construction equipment"),
+    ],
+  },
+  {
+    slug: "korean-machinery",
+    title: "South Korean machinery",
+    brands: [
+      maker("hd-hyundai", "HD Hyundai", "Shipbuilding, heavy industries and excavators"),
+      maker("doosan", "Doosan", "Heavy equipment and industrial machinery"),
+      maker("develon", "Develon", "Construction equipment and excavators"),
+      maker("hyundai-rotem", "Hyundai Rotem", "Rolling stock and plant machinery"),
+      maker("daedong", "Daedong", "Agricultural machinery and tractors"),
+      maker("ls-mtron", "LS Mtron", "Tractors and injection molding machinery"),
+      maker("hyundai-wia", "Hyundai Wia", "CNC machine tools and automotive machinery"),
+      maker("tym", "TYM", "Agricultural tractors and machinery"),
+    ],
+  },
+  {
+    slug: "commercial-trucks",
+    title: "Commercial trucks",
+    model: "Truck",
+    brands: [
+      maker("mercedes", "Mercedes-Benz", "Daimler Truck"), maker("volvo", "Volvo Trucks"), maker("man", "MAN Truck & Bus"), maker("paccar", "PACCAR"), maker("ford", "Ford Trucks"),
+      maker("isuzu", "Isuzu"), maker("hyundai", "Hyundai"), maker("scania", "Scania"), maker("hino", "Hino"), maker("faw", "FAW", "First Automotive Works"),
+    ],
+  },
+];
+
+/** Machinery brands that are not already in BRANDS, so the enquiry form lists each brand once. */
+export const MACHINERY_BRANDS: Brand[] = MACHINERY_GROUPS.flatMap((g) => g.brands).filter((m) => !BRANDS.some((b) => b.slug === m.slug));
+
 /** The three cars on the home page, with brands we sell in each body style. Same order as the 3D scene. */
 export const BODY_STYLES = [
-  { title: "Sports car", car: "Lamborghini Aventador SVJ", slugs: ["lamborghini", "ferrari", "mclaren"] },
-  { title: "SUV", car: "Toyota Land Cruiser", slugs: ["toyota", "mitsubishi", "land-rover"] },
-  { title: "Hatchback", car: "Suzuki Swift", slugs: ["suzuki", "honda", "volkswagen"] },
+  { title: "Sedan", car: "BMW 7 Series", slugs: ["bmw", "mercedes", "ferrari"] },
+  { title: "SUV", car: "Toyota Land Cruiser", slugs: ["volvo", "toyota", "land-rover"] },
+  { title: "Hatchback", car: "MINI Cooper S", slugs: ["mini", "volkswagen", "hyundai"] },
 ].map(({ slugs, ...style }) => ({ ...style, brands: slugs.map((slug) => BRANDS.find((b) => b.slug === slug)!) }));
 
 /** The only colours the 3D cars come in. */
 export const CAR_PAINTS = { red: "#b0101a", white: "#e6eaee", black: "#08090c" };
 
-/** The 3D cars and ship are CC BY 4.0 models, which asks for the maker, a link, the licence and a note of changes. */
-export const MODEL_CREDITS = [
-  { name: "Lamborghini Aventador SVJ", maker: "SDC PERFORMANCE", href: "https://sketchfab.com/3d-models/lamborghini-aventador-svj-sdc-free-784e4656aca649cca55d6b18740a19b2" },
-  { name: "Toyota Land Cruiser", maker: "David_Holiday", href: "https://sketchfab.com/3d-models/toyota-land-cruiser-j200-2017-374e85a6e18743429f6d9c0e7bbffb3c" },
-  { name: "Suzuki Swift", maker: "Casacade Models", href: "https://sketchfab.com/3d-models/suzuki-swift-218c3c0c6afd4d0eb343bd50d8868fd0" },
-  { name: "Container Ship", maker: "RM02", href: "https://sketchfab.com/3d-models/container-ship-aaa41cca946b4a08bc08cf692b7757be" },
-];
-
 const SVG_LOGOS = new Set(["toyota", "mercedes", "bmw", "audi", "honda", "mitsubishi", "volkswagen", "volvo", "hyundai", "kia", "nissan"]);
 export const brandLogo = (slug: string) => `/brands/${slug}.${SVG_LOGOS.has(slug) ? "svg" : "webp"}`;
 
-export const brandHref = (slug: string, model?: string) => `/enquire?${new URLSearchParams({ brand: slug, ...(model && { model }) })}`;
+export const brandHref = (slug: string, { model, interest }: { model?: string; interest?: string } = {}) =>
+  `/enquire?${new URLSearchParams({ brand: slug, ...(model && { model }), ...(interest && { interest }) })}`;
 export const interestHref = (slug: string) => `/enquire?interest=${slug}`;
 
-export const exportHref = (destination: string) => `/enquire?${new URLSearchParams({ interest: "export", to: destination })}`;
+export const exportHref = (destination: string) => `/enquire?${new URLSearchParams({ to: destination })}`;
 
 export const INTERESTS = [
-  { slug: "new", label: "Brand new vehicle" },
-  { slug: "used", label: "Registered vehicle" },
+  { slug: "new", label: "Brand new vehicles" },
+  { slug: "used", label: "Used vehicles" },
   { slug: "spares", label: "Motor spares" },
   { slug: "machinery", label: "Machinery" },
-  { slug: "export", label: "Export to my country" },
-  { slug: "other", label: "Something else" },
 ] as const;
 
 export const SERVICES = [

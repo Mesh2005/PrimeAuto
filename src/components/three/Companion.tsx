@@ -10,7 +10,7 @@ import { Wheels } from "./Wheels";
 
 export type CompanionState = { lamps: number; travel: number; pitch: number };
 
-/** A parked or driving car beside the sports car. */
+/** A parked or driving car beside the sedan. */
 export const Companion = memo(function Companion({ model, paint, state }: { model: ModelName; paint: string; state: CompanionState }) {
   const parts = useCarParts(model);
   const [firstPaint] = useState(paint);
@@ -30,9 +30,6 @@ export const Companion = memo(function Companion({ model, paint, state }: { mode
       <FloorShadow blobs={shadow} size={[5.8, 3]} />
       <group ref={shell}>
         <PartMeshes parts={parts.body} mats={finishes.shell} />
-        {MODELS[model].plates.map(({ x, y, w, tilt = 0 }) => (
-          <mesh key={x} material={finishes.plates} position={[x, y, 0]} rotation={[0, (Math.sign(x) * Math.PI) / 2, tilt, "ZYX"]}><planeGeometry args={[w, w * 0.22]} /></mesh>
-        ))}
       </group>
       <Wheels model={model} parts={parts} materials={finishes.wheels} state={state} />
     </group>

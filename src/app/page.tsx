@@ -37,7 +37,7 @@ export default function Home() {
           <ul className="border-t border-white/20">
             {SERVICES.map((s) => (
               <li key={s.title} className="rise border-b border-white/20">
-                <Link href={`/services#${s.interest}`} className="group grid grid-cols-[1fr_auto] items-center gap-6 py-7 transition-colors hover:text-cyan">
+                <Link href={s.interest === "machinery" ? "/machinery" : `/services#${s.interest}`} className="group grid grid-cols-[1fr_auto] items-center gap-6 py-7 transition-colors hover:text-cyan">
                   <span>
                     <span className="block text-2xl display lg:text-3xl">{s.title}</span>
                     <span className="mt-2 block max-w-lg text-white/80">{s.lead}</span>
