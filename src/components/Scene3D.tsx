@@ -1,6 +1,29 @@
 "use client";
 import { Component, useEffect, useState, type ReactNode, type RefObject } from "react";
 
+const nextFrame = () => new Promise(requestAnimationFrame);
+
+/** Resolves once the fade between two pages has played. On a first visit there is none to wait for. */
+async function pageTransition() {
+  await nextFrame();
+  await nextFrame();
+  const fades = document.getAnimations().filter((a) => a.effect instanceof KeyframeEffect && a.effect.pseudoElement?.startsWith("::view-transition"));
+  await Promise.allSettled(fades.map((a) => a.finished));
+}
+
+/** Holds a 3D scene back until the page has arrived, so setting it up never makes the page change stutter. */
+function AfterTransition({ children }: { children: ReactNode }) {
+  const [arrived, setArrived] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    pageTransition().then(() => !cancelled && setArrived(true));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return arrived && children;
+}
+
 /** If the device cannot run WebGL, the page simply shows its background instead. */
 export class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -8,7 +31,7 @@ export class SceneBoundary extends Component<{ children: ReactNode }, { failed: 
     return { failed: true };
   }
   render() {
-    return this.state.failed ? null : this.props.children;
+    return this.state.failed ? null : <AfterTransition>{this.props.children}</AfterTransition>;
   }
 }
 

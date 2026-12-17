@@ -1,8 +1,11 @@
 "use client";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { preload } from "react-dom";
 import { setMotion, useReducedMotion } from "@/lib/motion";
+import { BODY_STYLES, brandHref, CAR_PAINTS } from "@/lib/site";
+import { BrandLogo } from "./BrandLogo";
 import { SceneBoundary, useOnScreen } from "./Scene3D";
 import { scrollToY } from "./SmoothScroll";
 import type { HeroInput } from "./three/HeroScene";
@@ -10,12 +13,12 @@ import type { HeroInput } from "./three/HeroScene";
 const HeroScene = dynamic(() => import("./three/HeroScene"), { ssr: false });
 
 const PAINTS = [
-  { name: "Prime blue", hex: "#0b4f9c" },
-  { name: "Pearl white", hex: "#dfe5ea" },
-  { name: "Graphite", hex: "#2a3038" },
-  { name: "Signal red", hex: "#a3121b" },
-  { name: "Sky silver", hex: "#7fa6bf" },
+  { name: "Red", hex: CAR_PAINTS.red },
+  { name: "White", hex: CAR_PAINTS.white },
+  { name: "Black", hex: CAR_PAINTS.black },
 ];
+/** One car in each colour until a visitor picks one for all three. Same order as BODY_STYLES. */
+const MIXED = PAINTS.map((p) => p.hex);
 
 const CHAPTERS = [
   {
@@ -40,11 +43,17 @@ const NAV_LABELS = ["Welcome", "Checks", "Parts", "Handover"];
 const SECTION = "flex h-[125svh] flex-col";
 const PANEL = "wrap flex h-[calc(100svh-4.5rem)] flex-col justify-end pb-8 lg:justify-center lg:pb-24";
 
+const CAR_FILES = ["lamborghini-aventador-svj", "toyota-land-cruiser", "suzuki-swift"];
+
 export function HeroStory() {
+  // Fetch the cars alongside the page rather than after its scripts have run.
+  for (const file of CAR_FILES) preload(`/models/${file}.glb`, { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
   const root = useRef<HTMLElement>(null);
   const input = useRef<HeroInput>({ chapter: 0, yaw: 0 });
+  const captions = useRef<(HTMLElement | null)[]>([]);
   const drag = useRef<{ x: number; yaw: number; speed: number } | null>(null);
-  const [paint, setPaint] = useState(PAINTS[0]);
+  const [paint, setPaint] = useState<(typeof PAINTS)[number] | null>(null);
+  const paints = useMemo(() => (paint ? PAINTS.map(() => paint.hex) : MIXED), [paint]);
   const [current, setCurrent] = useState(0);
   const active = useOnScreen(root);
   const reduced = useReducedMotion();
@@ -104,8 +113,25 @@ export function HeroStory() {
         onLostPointerCapture={onUp}
       >
         <SceneBoundary>
-          <HeroScene input={input} paint={paint.hex} active={active} reduced={reduced} />
+          <HeroScene input={input} captions={captions} paints={paints} active={active} reduced={reduced} />
         </SceneBoundary>
+        {BODY_STYLES.map(({ title, car, brands }, i) => (
+          <div key={title} ref={(el) => { captions.current[i] = el; }} className="invisible absolute left-0 top-0 flex [@media(max-height:740px)]:max-lg:hidden flex-col items-center gap-1.5 will-change-transform" onPointerDown={(e) => e.stopPropagation()}>
+            <p className="whitespace-nowrap text-center text-sm font-semibold leading-5 max-xl:text-xs">
+              <span className="max-sm:hidden">{car}</span>
+              <span className="block font-normal text-white/80 max-sm:font-semibold max-sm:text-white">{title}</span>
+            </p>
+            <ul className="flex overflow-hidden rounded-lg bg-white max-xl:hidden">
+              {brands.map((b) => (
+                <li key={b.slug}>
+                  <Link href={brandHref(b.slug, title)} draggable={false} aria-label={`Enquire about a ${b.name} ${title === "SUV" ? title : title.toLowerCase()}`} className="flex h-11 w-14 cursor-pointer items-center justify-center p-2 transition-colors hover:bg-cyan/25">
+                    <BrandLogo slug={b.slug} still className="max-h-full max-w-full object-contain" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
         <nav aria-label="Story" className="absolute bottom-8 left-0 right-0 max-lg:hidden" onPointerDown={(e) => e.stopPropagation()}>
           <ol className="wrap flex gap-3">
             {NAV_LABELS.map((label, i) => (
@@ -131,22 +157,22 @@ export function HeroStory() {
               <Link href="/brands" className="btn bg-cyan text-deep hover:bg-white">Choose a brand</Link>
               <Link href="/enquire" className="btn border border-white/50 text-white hover:bg-white hover:text-navy">Enquire</Link>
             </div>
-            <div role="group" aria-label="Car colour" className="mt-6 flex items-center lg:mt-10">
+            <div role="group" aria-label="Car colour" className="mt-6 flex flex-wrap items-center lg:mt-10">
               {PAINTS.map((p) => (
                 <button
                   key={p.hex}
                   type="button"
                   aria-label={p.name}
-                  aria-pressed={p.hex === paint.hex}
+                  aria-pressed={p === paint}
                   onClick={() => setPaint(p)}
                   className="group flex size-11 items-center justify-center first:-ml-2"
                 >
                   <span className="size-7 rounded-full border-2 border-white/60 ring-cyan ring-offset-2 ring-offset-navy transition-shadow group-hover:border-white group-aria-pressed:ring-2" style={{ background: p.hex }} />
                 </button>
               ))}
-              <span className="ml-3 text-sm text-white/80 max-sm:sr-only">{paint.name}. Drag the car to turn it.</span>
+              <span className="ml-3 text-sm text-white/80 max-sm:sr-only">{paint ? `All in ${paint.name.toLowerCase()}.` : "Pick a colour."} Drag to turn the cars.</span>
               {reduced && (
-                <button type="button" onClick={() => setMotion("full")} className="ml-4 inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4 hover:text-cyan">
+                <button type="button" onClick={() => setMotion("full")} className="inline-flex min-h-11 basis-full whitespace-nowrap items-center gap-2 font-semibold underline underline-offset-4 hover:text-cyan">
                   <svg viewBox="0 0 12 12" className="size-3" aria-hidden><path d="M2 1 L11 6 L2 11Z" fill="currentColor" /></svg>
                   Play animations
                 </button>

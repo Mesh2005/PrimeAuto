@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Car, type CarState } from "./Car";
 import { ease, follow, Stage } from "./Stage";
+import { CAR_PAINTS } from "@/lib/site";
 
 /** One resting view. Values in between are blended as the page scrolls. */
 export type Pose = {
@@ -19,7 +20,7 @@ export type Pose = {
 type Props = { poses: Pose[]; chapter: React.RefObject<number>; reduced: boolean };
 
 function Rig({ poses, chapter, reduced }: Props) {
-  const state = useMemo<CarState>(() => ({ xray: poses[0].xray, explode: 0, lamps: 0, wheelSpin: 0 }), [poses]);
+  const state = useMemo<CarState>(() => ({ xray: poses[0].xray, explode: 0, lamps: 0, travel: 0 }), [poses]);
   const now = useRef(chapter.current);
   const speed = useRef(0);
 
@@ -42,7 +43,7 @@ function Rig({ poses, chapter, reduced }: Props) {
     camera.lookAt(0, y, 0);
   });
 
-  return <Car state={state} paint="#0b4f9c" />;
+  return <Car state={state} paint={CAR_PAINTS.red} />;
 }
 
 export default memo(function StoryScene({ active, ...rig }: Props & { active: boolean }) {

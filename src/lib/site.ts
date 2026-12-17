@@ -26,21 +26,103 @@ export const NAV = [
   { label: "Enquire", href: "/enquire" },
 ] as const;
 
-export const BRANDS = [
-  { slug: "toyota", name: "Toyota" },
-  { slug: "mercedes", name: "Mercedes-Benz" },
-  { slug: "bmw", name: "BMW" },
-  { slug: "audi", name: "Audi" },
-  { slug: "honda", name: "Honda" },
-  { slug: "mitsubishi", name: "Mitsubishi" },
-  { slug: "volkswagen", name: "Volkswagen" },
-  { slug: "volvo", name: "Volvo" },
-  { slug: "hyundai", name: "Hyundai" },
-  { slug: "kia", name: "Kia" },
-  { slug: "nissan", name: "Nissan" },
-] as const;
+export type Brand = { slug: string; name: string };
 
-export const brandHref = (slug: string) => `/enquire?brand=${slug}`;
+const brand = (slug: string, name: string): Brand => ({ slug, name });
+const toyota = brand("toyota", "Toyota");
+const nissan = brand("nissan", "Nissan");
+const mazda = brand("mazda", "Mazda");
+const fiat = brand("fiat", "Fiat");
+const ferrari = brand("ferrari", "Ferrari");
+const astonMartin = brand("aston-martin", "Aston Martin");
+
+/** Brands by category, in page order. A brand may sit in more than one. */
+export const BRAND_GROUPS: { slug: string; title: string; model?: string; brands: Brand[] }[] = [
+  {
+    slug: "japanese",
+    title: "Japanese",
+    brands: [toyota, brand("honda", "Honda"), nissan, mazda, brand("subaru", "Subaru"), brand("mitsubishi", "Mitsubishi"), brand("suzuki", "Suzuki"), brand("lexus", "Lexus")],
+  },
+  {
+    slug: "japanese-trucks",
+    title: "Japanese trucks",
+    model: "Truck", // filled into the enquiry, so a Toyota truck is not mistaken for a car
+    brands: [brand("isuzu", "Isuzu"), brand("hino", "Hino"), brand("fuso", "Mitsubishi Fuso"), brand("ud", "UD Trucks"), toyota, nissan, mazda, brand("daihatsu", "Daihatsu")],
+  },
+  {
+    slug: "korean",
+    title: "South Korean",
+    brands: [
+      brand("hyundai", "Hyundai"), brand("kia", "Kia"), brand("genesis", "Genesis"), brand("kgm", "KG Mobility"),
+      brand("renault-korea", "Renault Korea"), brand("hyundai-rotem", "Hyundai Rotem"), brand("tata-daewoo", "Tata Daewoo"), brand("daewoo", "Daewoo"),
+    ],
+  },
+  {
+    slug: "european",
+    title: "European",
+    brands: [
+      brand("volkswagen", "Volkswagen"), brand("mercedes", "Mercedes-Benz"), brand("bmw", "BMW"), brand("audi", "Audi"), brand("peugeot", "Peugeot"), brand("renault", "Renault"),
+      fiat, brand("volvo", "Volvo"), brand("skoda", "Škoda"), ferrari, astonMartin,
+    ],
+  },
+  {
+    slug: "british",
+    title: "British",
+    brands: [
+      brand("land-rover", "Land Rover"), brand("jaguar", "Jaguar"), astonMartin, brand("bentley", "Bentley"),
+      brand("rolls-royce", "Rolls-Royce"), brand("mini", "MINI"), brand("mclaren", "McLaren"), brand("vauxhall", "Vauxhall"),
+    ],
+  },
+  {
+    slug: "italian",
+    title: "Italian",
+    brands: [
+      ferrari, brand("lamborghini", "Lamborghini"), fiat, brand("alfa-romeo", "Alfa Romeo"),
+      brand("maserati", "Maserati"), brand("lancia", "Lancia"), brand("pagani", "Pagani"), brand("iveco", "Iveco"),
+    ],
+  },
+  {
+    slug: "chinese",
+    title: "Chinese",
+    brands: [
+      brand("byd", "BYD"), brand("geely", "Geely"), brand("chery", "Chery"), brand("gwm", "Great Wall (GWM)"),
+      brand("haval", "Haval"), brand("nio", "NIO"), brand("xpeng", "XPeng"), brand("li-auto", "Li Auto"),
+      brand("zeekr", "Zeekr"), brand("mg", "MG"), brand("saic", "SAIC Motor"), brand("changan", "Changan"),
+      brand("gac", "GAC"), brand("hongqi", "Hongqi (FAW)"), brand("dongfeng", "Dongfeng"), brand("baic", "BAIC"),
+    ],
+  },
+];
+
+/** The same categories with each brand listed only once, where it first appears. */
+export const UNIQUE_BRAND_GROUPS = BRAND_GROUPS.map((group, i) => ({
+  ...group,
+  brands: group.brands.filter((b) => !BRAND_GROUPS.slice(0, i).some((earlier) => earlier.brands.includes(b))),
+}));
+
+export const BRANDS = UNIQUE_BRAND_GROUPS.flatMap((g) => g.brands);
+
+/** The three cars on the home page, with brands we sell in each body style. Same order as the 3D scene. */
+export const BODY_STYLES = [
+  { title: "Sports car", car: "Lamborghini Aventador SVJ", slugs: ["lamborghini", "ferrari", "mclaren"] },
+  { title: "SUV", car: "Toyota Land Cruiser", slugs: ["toyota", "mitsubishi", "land-rover"] },
+  { title: "Hatchback", car: "Suzuki Swift", slugs: ["suzuki", "honda", "volkswagen"] },
+].map(({ slugs, ...style }) => ({ ...style, brands: slugs.map((slug) => BRANDS.find((b) => b.slug === slug)!) }));
+
+/** The only colours the 3D cars come in. */
+export const CAR_PAINTS = { red: "#b0101a", white: "#e6eaee", black: "#08090c" };
+
+/** The 3D cars and ship are CC BY 4.0 models, which asks for the maker, a link, the licence and a note of changes. */
+export const MODEL_CREDITS = [
+  { name: "Lamborghini Aventador SVJ", maker: "SDC PERFORMANCE", href: "https://sketchfab.com/3d-models/lamborghini-aventador-svj-sdc-free-784e4656aca649cca55d6b18740a19b2" },
+  { name: "Toyota Land Cruiser", maker: "David_Holiday", href: "https://sketchfab.com/3d-models/toyota-land-cruiser-j200-2017-374e85a6e18743429f6d9c0e7bbffb3c" },
+  { name: "Suzuki Swift", maker: "Casacade Models", href: "https://sketchfab.com/3d-models/suzuki-swift-218c3c0c6afd4d0eb343bd50d8868fd0" },
+  { name: "Container Ship", maker: "RM02", href: "https://sketchfab.com/3d-models/container-ship-aaa41cca946b4a08bc08cf692b7757be" },
+];
+
+const SVG_LOGOS = new Set(["toyota", "mercedes", "bmw", "audi", "honda", "mitsubishi", "volkswagen", "volvo", "hyundai", "kia", "nissan"]);
+export const brandLogo = (slug: string) => `/brands/${slug}.${SVG_LOGOS.has(slug) ? "svg" : "webp"}`;
+
+export const brandHref = (slug: string, model?: string) => `/enquire?${new URLSearchParams({ brand: slug, ...(model && { model }) })}`;
 export const interestHref = (slug: string) => `/enquire?interest=${slug}`;
 
 export const exportHref = (destination: string) => `/enquire?${new URLSearchParams({ interest: "export", to: destination })}`;

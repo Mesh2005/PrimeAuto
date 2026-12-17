@@ -1,43 +1,46 @@
 import Link from "next/link";
 import { NAV, SITE } from "@/lib/site";
-import { MotionToggle } from "./MotionToggle";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+
+const LINK = "inline-flex min-h-9 items-center text-white/85 underline-offset-4 hover:text-white hover:underline";
 
 export function Footer() {
   return (
     <>
       <footer className="bg-deep text-white">
-        <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
+        <div className="wrap grid gap-x-10 gap-y-5 py-7 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.3fr] lg:py-8">
           <div>
             <p className="text-xl display">{SITE.name}</p>
-            <p className="mt-2 max-w-sm text-white/75">Brand new and used vehicles, spares and machinery.</p>
-            <p className="mt-5 text-white/75">{SITE.address}</p>
+            <p className="mt-2 text-white/75">{SITE.address}</p>
             <p className="text-white/75">Company number {SITE.companyNumber}</p>
           </div>
-          <nav aria-label="Footer">
-            <ul>
+          <nav aria-label="Footer" className="sm:max-lg:order-last sm:max-lg:col-span-2">
+            <ul className="grid grid-cols-3 gap-x-6 sm:max-lg:flex lg:grid-cols-2">
               {NAV.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} className="inline-flex min-h-9 items-center text-white/85 underline-offset-4 hover:text-white hover:underline">{n.label}</Link>
+                  <Link href={n.href} className={LINK}>{n.label}</Link>
                 </li>
               ))}
             </ul>
           </nav>
-          <ul>
+          <ul className="flex flex-wrap content-start gap-x-6">
             {SITE.phones.map((p) => (
               <li key={p.href}>
-                <a href={p.href} className="inline-flex min-h-9 items-center text-white/85 underline-offset-4 hover:text-white hover:underline">{p.label}</a>
+                <a href={p.href} className={LINK}>{p.label}</a>
               </li>
             ))}
             <li>
-              <a href={`mailto:${SITE.email}`} className="inline-flex min-h-9 items-center break-all text-white/85 underline-offset-4 hover:text-white hover:underline">{SITE.email}</a>
+              <a href={`mailto:${SITE.email}`} className={`${LINK} break-all`}>{SITE.email}</a>
             </li>
           </ul>
         </div>
         <div className="border-t border-white/15">
-          <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-4 text-sm text-white/70">
-            <p>© {new Date().getFullYear()} {SITE.legalName} All rights reserved.</p>
-            <div className="pr-20"><MotionToggle /></div>
+          <div className="wrap py-4 text-sm text-white/70">
+            {/* The gap on the right keeps the text clear of the chat and WhatsApp buttons */}
+            <div className="flex flex-wrap gap-x-8 gap-y-1 pr-20">
+              <p>© {new Date().getFullYear()} {SITE.legalName} All rights reserved.</p>
+              <p>Powered by <span className="font-semibold text-white">Codez Global Pvt Ltd</span></p>
+            </div>
           </div>
         </div>
       </footer>

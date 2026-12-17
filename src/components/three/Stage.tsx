@@ -1,8 +1,11 @@
 "use client";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Environment, Lightformer, PerformanceMonitor, Preload } from "@react-three/drei";
+import { startTransition, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { compileGently, nextFrame } from "./prepare";
 import { SettledCanvas } from "./SettledCanvas";
+import { Surroundings } from "./Surroundings";
 
 export const ease = (t: number) => t * t * (3 - 2 * t);
 export const ramp = (v: number, a: number, b: number) => ease(Math.min(1, Math.max(0, (v - a) / (b - a))));
@@ -44,9 +47,48 @@ function FloorGlow() {
   );
 }
 
+/**
+ * Keeps the vehicles hidden until the graphics card has their shaders ready. Compiling happens in
+ * the background, so the page never freezes, and scenes wait for `isReady` before they start moving.
+ */
+function Prepared({ children }: { children: ReactNode }) {
+  const group = useRef<THREE.Group>(null);
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    let cancelled = false;
+    const prepare = async () => {
+      while (!scene.environment && !cancelled) await nextFrame(); // the shaders depend on the lighting
+      if (!cancelled) await compileGently(gl, scene, camera, () => cancelled);
+      if (cancelled || !group.current) return;
+      group.current.visible = true;
+      scene.userData.ready = true;
+    };
+    prepare();
+    return () => {
+      cancelled = true;
+      scene.userData.ready = false;
+    };
+  }, [gl, scene, camera]);
+  return <group ref={group} visible={false}>{children}</group>;
+}
+
+/** Mounts its children a moment after the rest, so building them does not share a frame with the lighting. */
+function Next({ children }: { children: ReactNode }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    nextFrame().then(nextFrame).then(() => !cancelled && startTransition(() => setMounted(true))); // a transition: React builds them in small steps
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return mounted && children;
+}
+export const isReady = (scene: THREE.Scene) => scene.userData.ready === true;
+
 /** The navy photo studio every vehicle scene shares: canvas, soft boxes, floor and shadow. */
 export function Stage({ active, children }: { active: boolean; children: ReactNode }) {
-  const [level, setLevel] = useState(0);
+  const [level, setLevel] = useState(() => (window.innerWidth >= 1024 ? 1 : 0)); // large canvases start a step lower
   return (
     <SettledCanvas
       dpr={[1, SHARPNESS[level]]}
@@ -56,23 +98,26 @@ export function Stage({ active, children }: { active: boolean; children: ReactNo
       aria-hidden
     >
       {active && level < SHARPNESS.length - 1 && (
-        <PerformanceMonitor key={level} bounds={(hz) => [Math.min(54, hz * 0.9), 1000]} onDecline={() => setLevel((l) => Math.min(l + 1, SHARPNESS.length - 1))} />
+        <PerformanceMonitor key={level} threshold={0.5} bounds={(hz) => [Math.min(57, hz * 0.95), 1000]} onDecline={() => setLevel((l) => Math.min(l + 1, SHARPNESS.length - 1))} />
       )}
-      {children}
+      <Suspense fallback={null}>
+        <Next>
+          <Prepared>{children}</Prepared>
+        </Next>
+      </Suspense>
       <FloorGlow />
-      <Environment resolution={512} frames={1}>
-        <color attach="background" args={["#23588f"]} />
+      <Surroundings size={512}>
+        <color attach="background" args={["#3f4d5e"]} />
         <Lightformer form="rect" intensity={3.6} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[9, 1.3, 1]} />
         <Lightformer form="rect" intensity={1.35} position={[0, 5.2, 6]} rotation-x={Math.PI / 4 + Math.PI} scale={[26, 2.6, 1]} />
         <Lightformer form="rect" intensity={1.35} position={[0, 5.2, -6]} rotation-x={Math.PI / 4} scale={[26, 2.6, 1]} />
         <Lightformer form="rect" intensity={2.2} position={[9, 3, 0]} rotation-y={-Math.PI / 2} scale={[12, 2, 1]} />
-        <Lightformer form="rect" intensity={2} color="#a5dcf7" position={[-9, 2.6, 0]} rotation-y={Math.PI / 2} scale={[12, 1.8, 1]} />
+        <Lightformer form="rect" intensity={2} color="#e3eef6" position={[-9, 2.6, 0]} rotation-y={Math.PI / 2} scale={[12, 1.8, 1]} />
         <mesh position-y={-1.2} rotation-x={-Math.PI / 2}>
           <circleGeometry args={[14, 32]} />
-          <meshBasicMaterial color="#0a2c57" />
+          <meshBasicMaterial color="#16263a" />
         </mesh>
-      </Environment>
-      <Preload all />
+      </Surroundings>
     </SettledCanvas>
   );
 }

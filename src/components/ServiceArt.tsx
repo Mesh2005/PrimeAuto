@@ -1,4 +1,6 @@
-/** Illustrations for the Services page. Plain SVG: light to load and moved only by CSS. */
+import { ShipArt } from "./ShipArt";
+
+/** Pictures for the Services page. All but the ship are plain SVG: light to load and moved only by CSS. */
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const polar = (r: number, deg: number): [number, number] => {
@@ -49,65 +51,6 @@ function SideCar({ paint, shade }: { paint: string; shade: string }) {
       <Wheel x={142} />
       <Wheel x={-136} />
     </g>
-  );
-}
-
-const CONTAINERS = ["#0b4f9c", "#3eb6e8", "#f2a51c", "#062a5c", "#1a6fbf", "#e8f4fc"];
-
-function ImportArt() {
-  return (
-    <svg viewBox="0 0 720 520" className="art" role="img" aria-label="A cargo ship carrying cars and containers">
-      <circle cx="560" cy="130" r="64" fill="#fff" />
-      <g fill="#fff">
-        <path className="art-drift" d="M70 130 h120 a22 22 0 0 0 -8 -42 a36 36 0 0 0 -66 -8 a26 26 0 0 0 -36 18 a17 17 0 0 0 -10 32Z" />
-        <path className="art-drift-slow" d="M430 84 h92 a17 17 0 0 0 -6 -32 a28 28 0 0 0 -52 -6 a20 20 0 0 0 -28 14 a13 13 0 0 0 -6 24Z" />
-      </g>
-      <path d="M0 392 H720 V520 H0Z" fill="#8fcdeb" />
-      <path className="art-wave-back" d="M-80 396 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V440 H-80Z" fill="#5fb5dd" />
-      <g className="art-bob">
-        {/* accommodation block and funnel */}
-        <path d="M86 172 h92 v132 h-92Z" fill="#fff" />
-        <path d="M70 160 h124 v16 h-124Z" fill="#dbe9f3" />
-        <path d="M98 128 h66 v34 h-66Z" fill="#fff" />
-        <path d="M94 136 h74 v14 h-74Z" fill="#0c2c50" />
-        {range(4).map((r) => range(5).map((c) => <rect key={`${r}${c}`} x={95 + c * 16} y={190 + r * 25} width="9" height="11" rx="2" fill="#1a6fbf" />))}
-        <path d="M92 128 V84 M92 96 h16 M92 108 h22 M150 128 V104" stroke="#4a5f78" strokeWidth="3" />
-        <path d="M52 196 h32 v108 h-32Z" fill="#0b4f9c" />
-        <path d="M52 212 h32 v14 h-32Z" fill="#3eb6e8" />
-        <path d="M54 186 h28 v10 h-28Z" fill="#062a5c" />
-        {/* stacked containers, cars riding on top */}
-        {range(7).map((c) =>
-          range(4).map((r) => {
-            const x = 206 + c * 54;
-            const y = 278 - r * 27;
-            const fill = CONTAINERS[(c * 5 + r * 3 + (c % 2)) % CONTAINERS.length];
-            return (
-              <g key={`${c}${r}`}>
-                <rect x={x} y={y} width="52" height="26" fill={fill} />
-                <path d={range(7).map((i) => `M${x + 8 + i * 6} ${y + 4} v18`).join("")} stroke="#03132b" strokeOpacity=".22" strokeWidth="2" />
-                <path d={`M${x} ${y + 1} h52`} stroke="#fff" strokeOpacity=".4" strokeWidth="2" />
-              </g>
-            );
-          })
-        )}
-        {[["#c21f2b", "#7b0e17"], ["#dfe5ea", "#93a4b3"], ["#0b4f9c", "#062a5c"]].map(([paint, shade], i) => (
-          <g key={paint} transform={`translate(${264 + i * 126} 194)`}>
-            <path d="M-56 3 H56 M-56 3 V-10 M56 3 V-10" stroke="#4a5f78" strokeWidth="4" strokeLinecap="round" />
-            <g transform="scale(.235)"><SideCar paint={paint} shade={shade} /></g>
-          </g>
-        ))}
-        {/* hull */}
-        <path d="M34 304 H596 L684 280 C676 330 662 372 640 420 H78 C52 420 38 400 36 372Z" fill="#062a5c" />
-        <path d="M37 384 H655 L640 420 H78 C54 420 41 404 37 384Z" fill="#c2342f" />
-        <path d="M35 318 H592 L680 296" fill="none" stroke="#3eb6e8" strokeWidth="4" />
-        <path d="M596 304 V268 M620 298 V264 M644 291 V260 M666 285 V254 M596 270 L668 252" stroke="#4a5f78" strokeWidth="2.5" fill="none" />
-        <circle cx="628" cy="330" r="6" fill="#041a3a" />
-        <path d="M628 334 v18 m-9 -7 q9 10 18 0" stroke="#8fa9c4" strokeWidth="3" fill="none" strokeLinecap="round" />
-        <text x="110" y="358" className="display" fontSize="27" fill="#fff" letterSpacing="1">PRIME AUTO</text>
-      </g>
-      <path className="art-wave" d="M-80 412 q20 -14 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V520 H-80Z" fill="#1a6fbf" />
-      <path className="art-wave-back" d="M-80 452 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V520 H-80Z" fill="#0b4f9c" />
-    </svg>
   );
 }
 
@@ -326,7 +269,7 @@ function MachineryArt() {
   );
 }
 
-const ART = { new: ImportArt, used: UsedArt, spares: SparesArt, machinery: MachineryArt };
+const ART = { new: ShipArt, used: UsedArt, spares: SparesArt, machinery: MachineryArt };
 
 export function ServiceArt({ service }: { service: keyof typeof ART }) {
   const Art = ART[service];

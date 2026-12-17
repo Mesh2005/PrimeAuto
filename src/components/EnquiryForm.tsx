@@ -2,7 +2,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BRANDS, INTERESTS, SITE } from "@/lib/site";
+import { BRANDS, INTERESTS, SITE, UNIQUE_BRAND_GROUPS } from "@/lib/site";
 import { BrandLogo } from "./BrandLogo";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
@@ -37,18 +37,20 @@ function compose(d: FormData) {
 /** Where the page wants the live message preview to appear. */
 export const PREVIEW_SLOT = "enquiry-preview";
 
+/** Starts a fresh form when a link with different details is followed from this same page. */
 export function EnquiryForm() {
   const params = useSearchParams();
-  const brandParam = params.get("brand") ?? "";
-  const interestParam = params.get("interest") ?? "";
+  return <Form key={params.toString()} params={params} />;
+}
+
+function Form({ params }: { params: URLSearchParams }) {
+  const given = (k: string, max: number) => params.get(k)?.slice(0, max) ?? "";
+  const brandParam = params.get("brand")?.toLowerCase() ?? "";
+  const interestParam = params.get("interest")?.toLowerCase() ?? "";
   const [brand, setBrand] = useState(BRAND_OPTIONS.some((b) => b.slug === brandParam) ? brandParam : "");
-  // Arriving from a brand link: show that brand on its own, with the full grid one tap away.
-  const [picking, setPicking] = useState(brand === "");
-  const chosen = BRAND_OPTIONS.find((b) => b.slug === brand);
   const [errors, setErrors] = useState<Errors>({});
   const [opened, setOpened] = useState<{ via: "WhatsApp" | "email"; href: string } | null>(null);
   const form = useRef<HTMLFormElement>(null);
-  const refocus = useRef(false); // keep keyboard focus when the grid replaces the button
   const interestDefault = INTERESTS.some((i) => i.slug === interestParam) ? interestParam : "new";
   const [interest, setInterest] = useState<string>(interestDefault);
 
@@ -98,50 +100,25 @@ export function EnquiryForm() {
         </figure>,
         slot
       )}
-      {!picking && chosen ? (
-        <div className="flex items-center gap-4 rounded-xl border border-mid bg-ice p-4">
-          <input type="hidden" name="brand" value={chosen.slug} />
-          {chosen.slug !== "other" && (
-            <span className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg bg-white p-2">
-              <BrandLogo slug={chosen.slug} className="max-h-full max-w-full object-contain" />
-            </span>
-          )}
-          <p className="min-w-0 flex-1 leading-tight">
-            <span className="text-sm text-muted">Brand</span>
-            <strong className="block text-lg text-navy">{chosen.name}</strong>
-          </p>
-          <button type="button" onClick={() => { refocus.current = true; setPicking(true); }} className="min-h-11 px-2 font-semibold text-mid underline underline-offset-4 hover:text-navy">
-            Change<span className="sr-only"> brand</span>
-          </button>
-        </div>
-      ) : (
-      <fieldset>
-        <legend className="font-semibold">Brand</legend>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-          {BRAND_OPTIONS.map((b) => (
-            <label
-              key={b.slug}
-              className="relative flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-line p-2 text-center text-sm font-medium transition-colors hover:border-mid has-checked:border-mid has-checked:bg-ice has-checked:shadow-[inset_0_0_0_1px_var(--color-mid)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-cyan"
-            >
-              <input type="radio" autoFocus={refocus.current && brand === b.slug} name="brand" value={b.slug} checked={brand === b.slug} onChange={() => setBrand(b.slug)} className="sr-only" />
-              {b.slug !== "other" && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={`/brands/${b.slug}.svg`} alt="" className="h-9 w-20 object-contain" />
-              )}
-              {b.name}
-              {brand === b.slug && (
-                <svg viewBox="0 0 20 20" className="absolute right-1.5 top-1.5 size-5 text-mid" aria-hidden>
-                  <circle cx="10" cy="10" r="9" fill="currentColor" />
-                  <path d="M6 10.4l2.7 2.6L14 7.4" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              )}
-            </label>
+      <label htmlFor="brand" className="mb-1.5 block font-semibold">Brand <span className="font-normal text-muted">(optional)</span></label>
+      <div className="flex items-center gap-3">
+        {brand && brand !== "other" && (
+          <span className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg border border-line bg-white p-2">
+            <BrandLogo key={brand} slug={brand} className="max-h-full max-w-full object-contain" />
+          </span>
+        )}
+        <select id="brand" name="brand" value={brand} onChange={(e) => setBrand(e.target.value)} className="field min-w-0">
+          <option value="">Choose a brand</option>
+          {UNIQUE_BRAND_GROUPS.map((g) => (
+            <optgroup key={g.slug} label={g.title}>
+              {g.brands.map((b) => <option key={b.slug} value={b.slug}>{b.name}</option>)}
+            </optgroup>
           ))}
-        </div>
-      </fieldset>
-      )}
+          <option value="other">Another brand</option>
+        </select>
+      </div>
 
-      <div className="mt-8 grid gap-5 sm:grid-cols-2">
+      <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="interest" className="mb-1.5 block font-semibold">What do you need?</label>
           <select id="interest" name="interest" value={interest} onChange={(e) => setInterest(e.target.value)} className="field">
@@ -151,16 +128,16 @@ export function EnquiryForm() {
         {interest === "export" && (
           <div className="sm:col-span-2">
             <label htmlFor="destination" className="mb-1.5 block font-semibold">Ship to <span className="font-normal text-muted">(country or region, optional)</span></label>
-            <input id="destination" name="destination" maxLength={80} defaultValue={params.get("to")?.slice(0, 80) ?? ""} className="field" />
+            <input id="destination" name="destination" maxLength={80} defaultValue={given("to", 80)} className="field" />
           </div>
         )}
         <div>
           <label htmlFor="model" className="mb-1.5 block font-semibold">Model <span className="font-normal text-muted">(optional)</span></label>
-          <input id="model" name="model" className="field" />
+          <input id="model" name="model" defaultValue={given("model", 80)} className="field" />
         </div>
         <div>
           <label htmlFor="budget" className="mb-1.5 block font-semibold">Budget <span className="font-normal text-muted">(optional)</span></label>
-          <input id="budget" name="budget" className="field" />
+          <input id="budget" name="budget" defaultValue={given("budget", 80)} className="field" />
         </div>
         <div>
           <label htmlFor="name" className="mb-1.5 block font-semibold">Your name</label>
@@ -179,7 +156,7 @@ export function EnquiryForm() {
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="message" className="mb-1.5 block font-semibold">Message</label>
-          <textarea id="message" name="message" rows={5} required className="field resize-y" {...describe("message")} />
+          <textarea id="message" name="message" defaultValue={given("note", 600)} rows={5} required className="field resize-y" {...describe("message")} />
           {error("message")}
         </div>
       </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BrandGrid } from "@/components/BrandGrid";
+import { CategoryCards } from "@/components/BrandGrid";
 import { GlobeSection } from "@/components/GlobeSection";
 import { HeroStory } from "@/components/HeroStory";
 import { SERVICES, SITE } from "@/lib/site";
@@ -27,8 +27,8 @@ export default function Home() {
 
       <section className="wrap py-16 lg:py-24">
         <h2 className="rise text-[clamp(2rem,4vw,3.25rem)] text-navy">Which brand are you after?</h2>
-        <p className="rise mb-10 mt-4 max-w-xl text-lg text-muted">Pick one and we will open an enquiry with it filled in.</p>
-        <BrandGrid />
+        <p className="rise mb-8 mt-4 max-w-3xl text-lg text-muted">Choose a category to see every brand we supply in it.</p>
+        <CategoryCards />
       </section>
 
       <section className="bg-navy text-white">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PageIntro } from "@/components/PageIntro";
+import { MODEL_CREDITS } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
@@ -80,6 +81,16 @@ export default function About() {
             </li>
           ))}
         </ul>
+        {/* Required by the models' licence, so keep it somewhere on the site */}
+        <p className="mt-14 text-xs leading-6 text-muted">
+          3D models, adapted for this site:{" "}
+          {MODEL_CREDITS.map(({ name, maker, href }) => (
+            <span key={href}>
+              <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-navy">{name}</a> by {maker},{" "}
+            </span>
+          ))}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-navy">CC BY 4.0</a>.
+        </p>
       </section>
     </>
   );

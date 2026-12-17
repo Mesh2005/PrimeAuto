@@ -27,24 +27,16 @@ export const plateTexture = () =>
     c.fillText("PRIME AUTO", 512, 120, 900);
   });
 
-export const sidewallTexture = () =>
-  draw(1024, 1024, (c) => {
-    c.translate(512, 512);
-    c.fillStyle = "rgba(190,203,216,0.6)";
-    c.font = "700 62px Arial, sans-serif";
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    // The ring mesh maps its outer radius to the edge of the texture.
-    const write = (text: string, centre: number) =>
-      [...text].forEach((ch, i) => {
-        c.save();
-        c.rotate(centre + (i - (text.length - 1) / 2) * 0.11);
-        c.translate(0, -476);
-        c.fillText(ch, 0, 0);
-        c.restore();
-      });
-    write("PRIME AUTO", 0);
-    write("245/45 R19", Math.PI);
+/** The flare around a lit headlamp. */
+export const flareTexture = () =>
+  draw(128, 128, (c) => {
+    const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.12, "rgba(214,239,255,0.75)");
+    g.addColorStop(0.4, "rgba(120,190,255,0.16)");
+    g.addColorStop(1, "rgba(120,190,255,0)");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 128, 128);
   });
 
 export const screenTexture = () =>

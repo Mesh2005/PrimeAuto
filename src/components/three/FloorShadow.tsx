@@ -8,7 +8,7 @@ type Blob = { x: number; z: number; w: number; d: number };
  * Soft shadow painted from a few rounded boxes. A rendered shadow would mean drawing the
  * whole vehicle a second time every frame. `spread` moves the blobs out with the wheels.
  */
-export function FloorShadow({ blobs, spread }: { blobs: Blob[]; spread?: { value: number } }) {
+export function FloorShadow({ blobs, spread, size = [9, 6] }: { blobs: Blob[]; spread?: { value: number }; size?: [number, number] }) {
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -39,7 +39,7 @@ export function FloorShadow({ blobs, spread }: { blobs: Blob[]; spread?: { value
   useEffect(() => () => material.dispose(), [material]);
   return (
     <mesh rotation-x={-Math.PI / 2} position-y={0.002} material={material} renderOrder={-1}>
-      <planeGeometry args={[9, 6]} />
+      <planeGeometry args={size} />
     </mesh>
   );
 }
