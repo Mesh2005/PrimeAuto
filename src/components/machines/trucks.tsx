@@ -389,10 +389,10 @@ export const HEAVY_VEHICLES: Machine[] = [
   { name: "Carrier", use: "Car carrier for moving several vehicles at once", art: CarCarrier },
   { name: "Logistics truck", use: "Box truck for regional delivery and freight", art: BoxTruck },
   { name: "Cargo van", use: "Last-mile delivery and courier work", art: CargoVan },
-  { name: "Buddy truck", use: "Compact cab-over light truck for city freight", art: BuddyTruck },
+  { name: "Mini truck", use: "Compact cab-over light truck for city freight", art: BuddyTruck },
 ];
 
-const FLEET_USES = ["Warehouse handling", "Last-mile and city delivery", "Regional distribution", "Vehicle transport"];
+const FLEET_USES = ["Warehouse handling", "Last-mile and city delivery", "Regional distribution", "Vehicle transport", "Passenger transport"];
 
 /** The last card on the Heavy Duty page: what a fleet is for, and a way to ask about several vehicles. */
 export function FleetCard() {
@@ -404,7 +404,7 @@ export function FleetCard() {
         <circle cx="36" cy="26" r="3.5" fill="#062a5c" />
       </svg>
       <h3 className="mt-4 text-2xl display">Building a fleet?</h3>
-      <p className="mt-2 text-white/80">Tell us what the vehicles will do and we will put together a mixed order for:</p>
+      <p className="mt-2 text-white/80">Tell us what the vehicles will do and we will put together an order for:</p>
       <ul className="mt-4 space-y-2">
         {FLEET_USES.map((u) => (
           <li key={u} className="flex items-center gap-3"><span className="size-1.5 shrink-0 rounded-full bg-cyan" />{u}</li>

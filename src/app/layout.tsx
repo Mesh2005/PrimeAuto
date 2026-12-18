@@ -31,8 +31,7 @@ const jsonLd = {
   description: SITE.description,
   email: SITE.email,
   telephone: SITE.phones.map((p) => p.href.slice(4)),
-  address: { "@type": "PostalAddress", streetAddress: "Colombo Road", addressLocality: "Kurunegala", addressCountry: "LK" },
-  geo: { "@type": "GeoCoordinates", latitude: SITE.office.lat, longitude: SITE.office.lng },
+  address: { "@type": "PostalAddress", streetAddress: "Unit 95880-001, Building A1, IFZA Business Park, Dubai Digital Park", addressLocality: "Dubai Silicon Oasis, Dubai", addressCountry: "AE" },
   areaServed: ["Sri Lanka", "Middle East", "Europe", "Americas"],
 };
 

@@ -4,18 +4,20 @@ export const SITE = {
   url: "https://primeautointernational.com",
   description:
     "Importers and exporters in all kinds of brand new and used motor vehicles. Specialists in motor spares and machineries, with 15+ years of experience.",
-  address: "Colombo Road, Kurunegala, Sri Lanka",
-  companyNumber: "PV00244365",
+  /** The UAE company and its registered address. */
+  dubai: {
+    company: "PrimeLines Auto FZCO",
+    license: "95880",
+    /** What Google Maps searches for to place the pin. */
+    map: "IFZA Business Park, Dubai Digital Park, Dubai Silicon Oasis, Dubai",
+    address: "Unit 95880-001, Building A1, IFZA Business Park, Dubai Digital Park, Dubai Silicon Oasis, Dubai, United Arab Emirates",
+  },
   /** The main address: enquiries go here. */
   email: "info@primelinesauto.com",
   /** Every address shown to visitors, main one first. */
   emails: ["info@primelinesauto.com", "support@primelinesauto.com"],
-  whatsapp: "94768931709",
-  phones: [
-    { label: "076 893 1709", href: "tel:+94768931709" },
-    { label: "075 909 4211", href: "tel:+94759094211" },
-    { label: "076 171 8046", href: "tel:+94761718046" },
-  ],
+  whatsapp: "971553576598",
+  phones: [{ label: "+971 55 357 6598", href: "tel:+971553576598" }],
   office: { lat: 7.484452, lng: 80.363614 },
 } as const;
 
@@ -199,9 +201,9 @@ export const SERVICES = [
   {
     interest: "machinery",
     title: "Machinery",
-    lead: "Commercial and specialty machinery supply on request for business and site work.",
+    lead: "Commercial and specialized machinery supply on request for business and site work.",
     body: "Need equipment beyond passenger vehicles? We source and supply machinery with the same care we apply to automotive imports: matching requirements, verifying condition, and supporting delivery.",
-    include: ["Type of machine", "The job it is for", "Delivery location"],
+    include: ["Type of machine", "Model and year", "When you need it"],
   },
 ] as const;
 

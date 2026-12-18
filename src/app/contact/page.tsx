@@ -6,18 +6,18 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Call, WhatsApp, email or visit PrimeLines Auto on Colombo Road, Kurunegala, Sri Lanka.",
+  description: "Call, WhatsApp, email or visit PrimeLines Auto FZCO at IFZA Business Park, Dubai Silicon Oasis, Dubai.",
   alternates: { canonical: "/contact" },
 };
 
-const { lat, lng } = SITE.office;
-const googleEmbed = `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
+const place = encodeURIComponent(SITE.dubai.map);
+const googleEmbed = `https://maps.google.com/maps?q=${place}&z=16&output=embed`;
 const link ="font-semibold text-navy underline-offset-4 hover:text-mid hover:underline";
 
 export default function Contact() {
   return (
     <>
-      <PageIntro title="Talk to our team">Ask about stock, place a custom import request, or get help with spares and machinery.</PageIntro>
+      <PageIntro title="Talk to our team">Ask about stock, place a shipping quote request, or get help choosing items.</PageIntro>
       <div className="wrap grid gap-10 py-14 lg:grid-cols-[1fr_1.3fr] lg:gap-16 lg:py-20">
         <div>
           <dl className="divide-y divide-line border-y border-line">
@@ -34,8 +34,10 @@ export default function Contact() {
               ))}
             </div>
             <div className="py-5">
-              <dt className="text-muted">Head office</dt>
-              <dd className="mt-1 text-lg font-semibold text-navy">{SITE.address}</dd>
+              <dt className="text-muted">Dubai office</dt>
+              <dd className="mt-1 text-lg font-semibold text-navy">{SITE.dubai.company}</dd>
+              <dd className="text-lg text-navy">{SITE.dubai.address}</dd>
+              <dd className="mt-1 text-muted">License number {SITE.dubai.license}</dd>
             </div>
           </dl>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -44,8 +46,8 @@ export default function Contact() {
           </div>
         </div>
         <div>
-          <iframe title="Google Maps view of the PrimeLines Auto head office" src={googleEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-96 w-full rounded-2xl border border-line lg:h-[32rem]" />
-          <a href={`https://www.google.com/maps?q=${lat},${lng}`} target="_blank" rel="noopener noreferrer" className={`${link} mt-3 inline-flex min-h-11 items-center`}>Open in Google Maps</a>
+          <iframe title="Google Maps view of the PrimeLines Auto Dubai office" src={googleEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-96 w-full rounded-2xl border border-line lg:h-[32rem]" />
+          <a href={`https://www.google.com/maps/search/?api=1&query=${place}`} target="_blank" rel="noopener noreferrer" className={`${link} mt-3 inline-flex min-h-11 items-center`}>Open in Google Maps</a>
         </div>
       </div>
     </>

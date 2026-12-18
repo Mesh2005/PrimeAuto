@@ -4,7 +4,7 @@ import { PageIntro } from "@/components/PageIntro";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Meet PrimeLines Auto, vehicle importers and exporters in Kurunegala with 15+ years of experience.",
+  description: "Meet PrimeLines Auto, vehicle importers and exporters with 15+ years of experience.",
   alternates: { canonical: "/about" },
 };
 

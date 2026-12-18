@@ -13,8 +13,8 @@ const ANSWERS = {
     "We import and export brand new and used vehicles, and supply motor spares, machinery and heavy duty trucks. See the Services page or start an enquiry, and we can also help on WhatsApp.",
   experience: `${SITE.name} has 15+ years of experience in import and export.`,
   contact: `You can reach us on WhatsApp (${SITE.phones[0].label}), call ${SITE.phones.map((p) => p.label).join(" / ")}, email ${SITE.emails.join(" or ")}, or use the enquiry form on this site.`,
-  company: `Our company number is ${SITE.companyNumber}.`,
-  location: `We are on ${SITE.address}. Call ${SITE.phones[0].label} before you visit and our team will be ready for you.`,
+  company: `${SITE.dubai.company} has license number ${SITE.dubai.license}.`,
+  location: `${SITE.dubai.company} is at ${SITE.dubai.address}. Call ${SITE.phones[0].label} before you visit and our team will be ready for you.`,
   buy: `How to buy: ${STEPS.map((s, i) => `${i + 1}) ${s.title}`).join(" ")}. See How to Buy on the home page for details.`,
   fallback:
     "I can help with services, company number, contact details, and how to buy. For a custom quote, start an enquiry or chat with our team on WhatsApp.",

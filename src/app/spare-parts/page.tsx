@@ -8,7 +8,7 @@ import { interestHref, SERVICES, SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Spare Parts",
-  description: "Genuine and quality-assured motor spares for popular marques, sourced with clear pricing and delivery coordination by PrimeLines Auto in Kurunegala, Sri Lanka.",
+  description: "Genuine and quality-assured motor spares for popular marques, sourced with clear pricing and delivery coordination by PrimeLines Auto.",
   alternates: { canonical: "/spare-parts" },
 };
 

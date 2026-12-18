@@ -12,8 +12,8 @@ export function Footer() {
         <div className="wrap grid gap-x-10 gap-y-5 py-7 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.3fr] lg:py-8">
           <div>
             <p className="text-xl display">{SITE.name}</p>
-            <p className="mt-2 text-white/75">{SITE.address}</p>
-            <p className="text-white/75">Company number {SITE.companyNumber}</p>
+            <p className="mt-2 text-white/75">{SITE.dubai.company}, {SITE.dubai.address}</p>
+            <p className="text-white/75">License number {SITE.dubai.license}</p>
           </div>
           <nav aria-label="Footer" className="sm:max-lg:order-last sm:max-lg:col-span-2">
             <ul className="grid grid-cols-3 gap-x-6 sm:max-lg:flex lg:grid-cols-2">

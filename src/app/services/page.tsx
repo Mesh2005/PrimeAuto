@@ -8,7 +8,7 @@ import { interestHref, SERVICES } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Services",
-  description: "Vehicle export, brand new and used vehicles, motor spares and machinery from PrimeLines Auto in Kurunegala, Sri Lanka.",
+  description: "Vehicle export, brand new and used vehicles, motor spares and machinery from PrimeLines Auto.",
   alternates: { canonical: "/services" },
 };
 

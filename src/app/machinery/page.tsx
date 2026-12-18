@@ -10,7 +10,7 @@ import { interestHref, SERVICES, SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Machinery",
-  description: "Japanese and Korean machinery and commercial trucks, including Komatsu, Kubota, Hitachi and Volvo, supplied on request by PrimeLines Auto in Kurunegala, Sri Lanka.",
+  description: "Japanese and Korean machinery and commercial trucks, including Komatsu, Kubota, Hitachi and Volvo, supplied on request by PrimeLines Auto.",
   alternates: { canonical: "/machinery" },
 };
 

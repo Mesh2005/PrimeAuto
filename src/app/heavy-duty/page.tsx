@@ -9,7 +9,7 @@ import { interestHref, SITE, TRUCK_GROUPS } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Heavy Duty",
   description:
-    "Heavy duty and commercial trucks sourced to order by PrimeLines Auto in Kurunegala, Sri Lanka: dump trucks, tractor heads, tippers, concrete mixers, buses, forklifts, carriers, vans and more.",
+    "Heavy duty and commercial trucks sourced to order by PrimeLines Auto: dump trucks, tractor heads, tippers, concrete mixers, buses, forklifts, carriers, vans and more.",
   alternates: { canonical: "/heavy-duty" },
 };
 
