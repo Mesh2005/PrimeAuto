@@ -43,12 +43,6 @@ export const BRAND_GROUPS: { slug: string; title: string; model?: string; brands
     brands: [toyota, brand("honda", "Honda"), nissan, mazda, brand("subaru", "Subaru"), brand("mitsubishi", "Mitsubishi"), brand("suzuki", "Suzuki"), brand("lexus", "Lexus")],
   },
   {
-    slug: "japanese-trucks",
-    title: "Japanese trucks",
-    model: "Truck", // filled into the enquiry, so a Toyota truck is not mistaken for a car
-    brands: [brand("isuzu", "Isuzu"), brand("hino", "Hino"), brand("fuso", "Mitsubishi Fuso"), brand("ud", "UD Trucks"), toyota, nissan, mazda, brand("daihatsu", "Daihatsu")],
-  },
-  {
     slug: "korean",
     title: "South Korean",
     brands: [
@@ -126,6 +120,16 @@ export const MACHINERY_GROUPS: { slug: string; title: string; model?: string; br
       maker("tym", "TYM", "Agricultural tractors and machinery"),
     ],
   },
+];
+
+/** Truck brands on the Heavy Duty page. */
+export const TRUCK_GROUPS: typeof MACHINERY_GROUPS = [
+  {
+    slug: "japanese-trucks",
+    title: "Japanese trucks",
+    model: "Truck", // filled into the enquiry, so a Toyota truck is not mistaken for a car
+    brands: [brand("isuzu", "Isuzu"), brand("hino", "Hino"), brand("fuso", "Mitsubishi Fuso"), brand("ud", "UD Trucks"), toyota, nissan, mazda, brand("daihatsu", "Daihatsu")],
+  },
   {
     slug: "commercial-trucks",
     title: "Commercial trucks",
@@ -137,8 +141,10 @@ export const MACHINERY_GROUPS: { slug: string; title: string; model?: string; br
   },
 ];
 
-/** Machinery brands that are not already in BRANDS, so the enquiry form lists each brand once. */
-export const MACHINERY_BRANDS: Brand[] = MACHINERY_GROUPS.flatMap((g) => g.brands).filter((m) => !BRANDS.some((b) => b.slug === m.slug));
+/** Machinery and truck brands not already in BRANDS, each once (Isuzu and Hino are in two truck groups), so the enquiry form lists each brand once. */
+export const MACHINERY_BRANDS: Brand[] = [...MACHINERY_GROUPS, ...TRUCK_GROUPS]
+  .flatMap((g) => g.brands)
+  .filter((m, i, all) => !BRANDS.some((b) => b.slug === m.slug) && all.findIndex((x) => x.slug === m.slug) === i);
 
 /** The three cars on the home page, with brands we sell in each body style. Same order as the 3D scene. */
 export const BODY_STYLES = [
@@ -150,7 +156,7 @@ export const BODY_STYLES = [
 /** The only colours the 3D cars come in. */
 export const CAR_PAINTS = { red: "#b0101a", white: "#e6eaee", black: "#08090c" };
 
-const SVG_LOGOS = new Set(["toyota", "mercedes", "bmw", "audi", "honda", "mitsubishi", "volkswagen", "volvo", "hyundai", "kia", "nissan"]);
+const SVG_LOGOS = new Set(["nissan"]);
 export const brandLogo = (slug: string) => `/brands/${slug}.${SVG_LOGOS.has(slug) ? "svg" : "webp"}`;
 
 export const brandHref = (slug: string, { model, interest }: { model?: string; interest?: string } = {}) =>

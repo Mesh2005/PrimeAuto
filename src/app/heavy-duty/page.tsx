@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MachineryBrands } from "@/components/BrandGrid";
 import { MachineGrid } from "@/components/EquipmentGrid";
 import { PageIntro } from "@/components/PageIntro";
 import { FleetCard, HEAVY_VEHICLES } from "@/components/machines/trucks";
-import { interestHref, SITE } from "@/lib/site";
+import { interestHref, SITE, TRUCK_GROUPS } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Heavy Duty",
@@ -29,6 +30,12 @@ export default function HeavyDuty() {
         <h2 className="text-[clamp(2rem,4vw,3.25rem)] text-navy">Heavy duty and commercial trucks</h2>
         <p className="mb-10 mt-3 max-w-xl text-lg text-muted">Choose a vehicle to ask about it. If you need something not shown, ask us anyway.</p>
         <MachineGrid items={HEAVY_VEHICLES} interest="heavy" extra={<FleetCard />} />
+      </section>
+
+      <section className="wrap pb-16 lg:pb-24">
+        <h2 className="text-[clamp(2rem,4vw,3.25rem)] text-navy">Truck brands</h2>
+        <p className="mb-10 mt-3 max-w-xl text-lg text-muted">Choose a brand to start your enquiry.</p>
+        <MachineryBrands groups={TRUCK_GROUPS} interest="heavy" />
       </section>
 
       <section className="bg-ice">

@@ -99,3 +99,11 @@ export const GENERATOR_COUNTRIES: { country: string; lead: string; brands: Gener
     ],
   },
 ];
+
+/** "Kohler SDMO" → "generator-kohler-sdmo": the enquiry form's brand value for a generator maker. */
+export const generatorSlug = (brand: string) => `generator-${photoOf(brand).slice("/generators/".length, -".webp".length)}`;
+
+/** Every generator maker once, for the enquiry form's brand list. */
+export const GENERATOR_BRANDS = [...new Set(GENERATOR_COUNTRIES.flatMap((c) => c.brands.map((g) => g.brand)))]
+  .sort((a, b) => a.localeCompare(b))
+  .map((brand) => ({ slug: generatorSlug(brand), name: `${brand} generators`, photo: photoOf(brand) }));

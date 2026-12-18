@@ -83,7 +83,7 @@
 ::view-transition-new(.page-in) { animation: 320ms cubic-bezier(0.2, 0.7, 0.2, 1) 90ms both page-in; }
 ::view-transition-group(.brand-move) { animation-duration: 480ms; animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1); z-index: 50; }
 ::view-transition-group(.nav-move) { animation-duration: 320ms; z-index: 110; }
-::view-transition-group(site-header), ::view-transition-group(whatsapp), ::view-transition-group(assistant) { z-index: 100; }
+::view-transition-group(site-header), ::view-transition-group(whatsapp) { z-index: 100; }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-away { to { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
@@ -198,11 +198,5 @@ html[data-motion="reduced"] {
 }
 
 /* Chat window */
-.chat-dots { display: inline-flex; gap: 0.3rem; padding-block: 0.45rem; }
-.chat-dots i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-mid); }
-html[data-motion="full"] .chat-dots i { animation: chat-dot 1.1s ease-in-out infinite; }
-html[data-motion="full"] .chat-dots i:nth-child(2) { animation-delay: 0.15s; }
-html[data-motion="full"] .chat-dots i:nth-child(3) { animation-delay: 0.3s; }
-@keyframes chat-dot { 0%, 70%, 100% { opacity: 0.35; transform: none; } 35% { opacity: 1; transform: translateY(-0.25rem); } }
-html[data-motion="full"] .chat-panel { animation: chat-open 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: bottom right; }
+html[data-motion="full"] .chat-panel { animation: chat-open 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: bottom left; }
 @keyframes chat-open { from { opacity: 0; transform: translateY(1rem) scale(0.97); } }

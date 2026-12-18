@@ -2,12 +2,13 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { GENERATOR_BRANDS } from "@/lib/generators";
 import { BRANDS, INTERESTS, MACHINERY_BRANDS, SITE, UNIQUE_BRAND_GROUPS } from "@/lib/site";
 import { BrandLogo } from "./BrandLogo";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 type Errors = Partial<Record<"name" | "phone" | "email" | "message", string>>;
-const BRAND_OPTIONS = [...BRANDS, ...MACHINERY_BRANDS, { slug: "other", name: "Another brand" }];
+const BRAND_OPTIONS = [...BRANDS, ...MACHINERY_BRANDS, ...GENERATOR_BRANDS, { slug: "other", name: "Another brand" }];
 
 function validate(d: FormData): Errors {
   const v = (k: string) => String(d.get(k) ?? "").trim();
@@ -105,7 +106,12 @@ function Form({ params }: { params: URLSearchParams }) {
       <div className="flex items-center gap-3">
         {brand && brand !== "other" && (
           <span className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg border border-line bg-white p-2">
-            <BrandLogo key={brand} slug={brand} className="max-h-full max-w-full object-contain" />
+            {brand.startsWith("generator-") ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={GENERATOR_BRANDS.find((g) => g.slug === brand)?.photo} alt="" className="max-h-full max-w-full object-contain" />
+            ) : (
+              <BrandLogo key={brand} slug={brand} className="max-h-full max-w-full object-contain" />
+            )}
           </span>
         )}
         <select id="brand" name="brand" value={brand} onChange={(e) => setBrand(e.target.value)} className="field min-w-0">
@@ -117,6 +123,9 @@ function Form({ params }: { params: URLSearchParams }) {
           ))}
           <optgroup label="Machinery and trucks">
             {MACHINERY_BRANDS.map((b) => <option key={b.slug} value={b.slug}>{b.name}</option>)}
+          </optgroup>
+          <optgroup label="Generators">
+            {GENERATOR_BRANDS.map((b) => <option key={b.slug} value={b.slug}>{b.name}</option>)}
           </optgroup>
           <option value="other">Another brand</option>
         </select>

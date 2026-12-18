@@ -31,18 +31,29 @@ function BrandTile({ brand, model, interest, still }: { brand: Brand & { makes?:
   );
 }
 
-/** Machinery and truck brands by category, for the Machinery page. */
-export function MachineryBrands() {
+/** The banner under a brand list for a brand we do not show. */
+function AnotherBrand({ interest }: { interest?: string }) {
+  return (
+    <Link href={brandHref("other", { interest })} className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 rounded-xl bg-navy p-6 text-white transition-colors hover:bg-blue sm:p-8">
+      <span className="text-2xl display">Another brand?</span>
+      <span className="text-lg text-white/85">Ask us to source it</span>
+    </Link>
+  );
+}
+
+/** Brands by category: machinery on the Machinery page, trucks on the Heavy Duty page. */
+export function MachineryBrands({ groups = MACHINERY_GROUPS, interest = "machinery" }: { groups?: typeof MACHINERY_GROUPS; interest?: string }) {
   return (
     <div className="grid gap-12 lg:gap-16">
-      {MACHINERY_GROUPS.map((g) => (
+      {groups.map((g, i) => (
         <section key={g.slug} id={g.slug} aria-labelledby={`${g.slug}-title`} className="scroll-mt-6">
           <h3 id={`${g.slug}-title`} className="mb-5 text-[clamp(1.4rem,2.4vw,1.9rem)] text-navy">{g.title}</h3>
           <ul className={`${GRID} ${g.brands.length % 5 ? "" : "xl:grid-cols-5"}`}>
-            {g.brands.map((b) => <BrandTile key={b.slug} brand={b} model={g.model} interest="machinery" />)}
+            {g.brands.map((b) => <BrandTile key={b.slug} brand={b} model={g.model} interest={interest} still={groups.slice(0, i).some((e) => e.brands.some((x) => x.slug === b.slug))} />)}
           </ul>
         </section>
       ))}
+      <AnotherBrand interest={interest} />
     </div>
   );
 }
@@ -98,10 +109,7 @@ export function BrandCategories() {
             </ul>
           </section>
         ))}
-        <Link href="/enquire?brand=other" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 rounded-xl bg-navy p-6 text-white transition-colors hover:bg-blue sm:p-8">
-          <span className="text-2xl display">Another brand?</span>
-          <span className="text-lg text-white/85">Ask us to source it</span>
-        </Link>
+        <AnotherBrand />
       </div>
     </>
   );

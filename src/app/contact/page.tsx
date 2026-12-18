@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 };
 
 const { lat, lng } = SITE.office;
-const embed = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.02}%2C${lat - 0.015}%2C${lng + 0.02}%2C${lat + 0.015}&layer=mapnik&marker=${lat}%2C${lng}`;
-const link = "font-semibold text-navy underline-offset-4 hover:text-mid hover:underline";
+const googleEmbed = `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
+const link ="font-semibold text-navy underline-offset-4 hover:text-mid hover:underline";
 
 export default function Contact() {
   return (
@@ -42,7 +42,7 @@ export default function Contact() {
           </div>
         </div>
         <div>
-          <iframe title="Map showing the PrimeLines Auto head office" src={embed} loading="lazy" className="h-96 w-full rounded-2xl border border-line lg:h-[32rem]" />
+          <iframe title="Google Maps view of the PrimeLines Auto head office" src={googleEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-96 w-full rounded-2xl border border-line lg:h-[32rem]" />
           <a href={`https://www.google.com/maps?q=${lat},${lng}`} target="_blank" rel="noopener noreferrer" className={`${link} mt-3 inline-flex min-h-11 items-center`}>Open in Google Maps</a>
         </div>
       </div>

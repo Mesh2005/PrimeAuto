@@ -6,7 +6,7 @@ import { Generators } from "@/components/Generators";
 import { InView } from "@/components/InView";
 import { PageIntro } from "@/components/PageIntro";
 import { ServiceArt } from "@/components/ServiceArt";
-import { brandHref, interestHref, SERVICES, SITE } from "@/lib/site";
+import { interestHref, SERVICES, SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Machinery",
@@ -58,8 +58,8 @@ export default function Machinery() {
       </section>
 
       <section className="wrap py-16 lg:py-24">
-        <h2 className="text-[clamp(2rem,4vw,3.25rem)] text-navy">Machinery and truck brands</h2>
-        <p className="mb-10 mt-3 max-w-xl text-lg text-muted">Choose a brand to start your enquiry. If yours is not here, <Link href={brandHref("other", { interest: "machinery" })} className="font-semibold text-mid underline underline-offset-4">ask us to source it</Link>.</p>
+        <h2 className="text-[clamp(2rem,4vw,3.25rem)] text-navy">Machinery brands</h2>
+        <p className="mb-10 mt-3 max-w-xl text-lg text-muted">Choose a brand to start your enquiry.</p>
         <MachineryBrands />
       </section>
 

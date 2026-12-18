@@ -2,12 +2,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { GENERATOR_COUNTRIES, photoOf, type Generator } from "@/lib/generators";
+import { GENERATOR_COUNTRIES, generatorSlug, photoOf, type Generator } from "@/lib/generators";
 
 /** Generator brands by country, each with a photo of a typical machine. */
 
 const enquiryFor = (g: Generator) =>
-  `/enquire?${new URLSearchParams({ interest: "machinery", note: `I am looking for a generator from ${g.brand} (${g.type.toLowerCase()}, ${g.output}).` })}`;
+  `/enquire?${new URLSearchParams({ brand: generatorSlug(g.brand), interest: "machinery", note: `I am looking for a generator from ${g.brand} (${g.type.toLowerCase()}, ${g.output}).` })}`;
 
 function GeneratorCard({ g }: { g: Generator }) {
   return (
