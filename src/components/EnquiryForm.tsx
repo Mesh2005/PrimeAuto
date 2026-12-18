@@ -30,7 +30,7 @@ function compose(d: FormData) {
   const lines = rows.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`);
   return {
     subject: `Website enquiry${brand ? `: ${brand}` : ""}`,
-    text: ["Hello Primeline Auto, I have an enquiry.", "", ...lines, "", v("message")].join("\n"),
+    text: ["Hello PrimeLine Auto, I have an enquiry.", "", ...lines, "", v("message")].join("\n"),
   };
 }
 

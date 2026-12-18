@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MachineryBrands } from "@/components/BrandGrid";
+import { EquipmentGrid } from "@/components/EquipmentGrid";
+import { Generators } from "@/components/Generators";
 import { InView } from "@/components/InView";
 import { PageIntro } from "@/components/PageIntro";
 import { ServiceArt } from "@/components/ServiceArt";
@@ -8,7 +10,7 @@ import { brandHref, interestHref, SERVICES, SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Machinery",
-  description: "Japanese and South Korean machinery and commercial trucks, including Komatsu, Kubota, Hitachi and Volvo, supplied on request by Primeline Auto International in Kurunegala, Sri Lanka.",
+  description: "Japanese and South Korean machinery and commercial trucks, including Komatsu, Kubota, Hitachi and Volvo, supplied on request by PrimeLine Auto in Kurunegala, Sri Lanka.",
   alternates: { canonical: "/machinery" },
 };
 
@@ -41,6 +43,18 @@ export default function Machinery() {
           </div>
           <InView className="rounded-3xl bg-deep max-lg:-order-1"><ServiceArt service="machinery" /></InView>
         </div>
+      </section>
+
+      <section className="wrap pt-16 lg:pt-24">
+        <h2 className="text-[clamp(2rem,4vw,3.25rem)] text-navy">Heavy construction equipment</h2>
+        <p className="mb-10 mt-3 max-w-xl text-lg text-muted">Earthmoving and civil engineering machinery we source to order. Choose a machine to ask about it.</p>
+        <EquipmentGrid />
+      </section>
+
+      <section className="wrap pt-16 lg:pt-24">
+        <h2 className="text-[clamp(2rem,4vw,3.25rem)] text-navy">Generators</h2>
+        <p className="mb-8 mt-3 max-w-xl text-lg text-muted">Japanese, Korean and Chinese generator brands we source, from portable inverters to industrial diesel sets. Choose a brand to ask about it.</p>
+        <Generators />
       </section>
 
       <section className="wrap py-16 lg:py-24">

@@ -4,7 +4,7 @@ import { PageIntro } from "@/components/PageIntro";
 
 export const metadata: Metadata = {
   title: "Brands",
-  description: "Japanese, South Korean, European, British and Chinese vehicle brands, plus Japanese trucks. Choose one to send Primeline Auto International an enquiry.",
+  description: "Japanese, South Korean, European, British and Chinese vehicle brands, plus Japanese trucks. Choose one to send PrimeLine Auto an enquiry.",
   alternates: { canonical: "/brands" },
 };
 

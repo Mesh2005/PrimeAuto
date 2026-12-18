@@ -2,7 +2,8 @@ import Link from "next/link";
 import { CategoryCards } from "@/components/BrandGrid";
 import { GlobeSection } from "@/components/GlobeSection";
 import { HeroStory } from "@/components/HeroStory";
-import { SERVICES, SITE } from "@/lib/site";
+import { HowToBuy } from "@/components/HowToBuy";
+import { SITE } from "@/lib/site";
 
 const FACTS = [
   { value: "35+ years", label: "of experience in import and export" },
@@ -31,26 +32,7 @@ export default function Home() {
         <CategoryCards />
       </section>
 
-      <section className="bg-navy text-white">
-        <div className="wrap grid gap-10 py-16 lg:grid-cols-[1fr_1.6fr] lg:gap-16 lg:py-24">
-          <h2 className="rise text-[clamp(2rem,4vw,3.25rem)] lg:sticky lg:top-32 lg:self-start">More than cars</h2>
-          <ul className="border-t border-white/20">
-            {SERVICES.map((s) => (
-              <li key={s.title} className="rise border-b border-white/20">
-                <Link href={s.interest === "machinery" ? "/machinery" : `/services#${s.interest}`} className="group grid grid-cols-[1fr_auto] items-center gap-6 py-7 transition-colors hover:text-cyan">
-                  <span>
-                    <span className="block text-2xl display lg:text-3xl">{s.title}</span>
-                    <span className="mt-2 block max-w-lg text-white/80">{s.lead}</span>
-                  </span>
-                  <svg viewBox="0 0 20 20" className="size-8 transition-transform duration-300 group-hover:translate-x-2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M3 10h14M11.5 4.5L17 10l-5.5 5.5" />
-                  </svg>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <HowToBuy />
 
       <GlobeSection />
 

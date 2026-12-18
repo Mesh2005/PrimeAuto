@@ -19,7 +19,7 @@ export function Header() {
       setOpen(false);
       toggle.current?.focus();
     };
-    const wide = window.matchMedia("(min-width: 1024px)");
+    const wide = window.matchMedia("(min-width: 1280px)");
     const onWide = () => wide.matches && setOpen(false);
     window.addEventListener("keydown", onKey);
     wide.addEventListener("change", onWide);
@@ -33,16 +33,14 @@ export function Header() {
   return (
     <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-40 border-b border-line bg-white">
       <div className="wrap flex h-18 items-center justify-between gap-6">
-        <Link href="/" className="flex items-center gap-3" aria-label="Primeline Auto International, home">
-          <Image src="/logo-mark-transparent.png" alt="" width={663} height={280} priority sizes="110px" className="h-10 w-auto" />
-          <span className="text-[0.95rem] font-bold leading-[1.15] text-navy [font-stretch:112%]">
-            Primeline Auto
-            <br />
-            International
+        <Link href="/" className="flex items-center gap-2 min-[360px]:gap-3" aria-label="PrimeLine Auto, home">
+          <Image src="/logo-mark-transparent.png" alt="" width={663} height={280} priority sizes="110px" className="h-8 w-auto min-[360px]:h-10" />
+          <span className="whitespace-nowrap text-[0.95rem] leading-none display text-navy min-[360px]:text-[1.15rem] sm:text-[1.35rem] xl:text-[1.6rem]">
+            PrimeLine <span className="text-mid">Auto</span>
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
           {NAV.map(({ label, href }) => {
             const current = path === href;
             return href === "/enquire" ? (
@@ -54,12 +52,12 @@ export function Header() {
                 key={href}
                 href={href}
                 aria-current={current ? "page" : undefined}
-                className="relative flex min-h-11 items-center px-3.5 font-medium text-ink after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-mid after:transition-transform hover:text-mid hover:after:scale-x-100 aria-[current=page]:text-mid"
+                className="relative flex min-h-11 items-center whitespace-nowrap px-3 font-medium text-ink after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-mid after:transition-transform hover:text-mid hover:after:scale-x-100 aria-[current=page]:text-mid"
               >
                 {label}
                 {current && (
                   <ViewTransition name="nav-current" share="nav-move" default="none">
-                    <span className="absolute inset-x-3.5 bottom-1 h-0.5 bg-mid" />
+                    <span className="absolute inset-x-3 bottom-1 h-0.5 bg-mid" />
                   </ViewTransition>
                 )}
               </Link>
@@ -73,7 +71,7 @@ export function Header() {
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen(!open)}
-          className="-mr-2 flex size-12 items-center justify-center text-navy lg:hidden"
+          className="-mr-2 flex size-12 items-center justify-center text-navy xl:hidden"
         >
           <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
           <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
@@ -83,7 +81,7 @@ export function Header() {
       </div>
 
       {open && (
-        <nav id="mobile-menu" aria-label="Main" className="fixed inset-x-0 bottom-0 top-18 overflow-y-auto bg-white lg:hidden">
+        <nav id="mobile-menu" aria-label="Main" className="fixed inset-x-0 bottom-0 top-18 overflow-y-auto bg-white xl:hidden">
           <ul className="wrap divide-y divide-line py-2">
             {NAV.map(({ label, href }) => (
               <li key={href}>

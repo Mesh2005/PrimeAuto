@@ -2,7 +2,7 @@ import "server-only";
 import { BRAND_GROUPS, BRANDS, INTERESTS, MACHINERY_BRANDS, MACHINERY_GROUPS, NAV, SERVICES, SITE, STEPS } from "./site";
 
 /** What the chat assistant knows. Company facts come from site.ts, so edit them there. */
-export const ASSISTANT_PROMPT = `You are the AI assistant on the website of ${SITE.name} (registered as ${SITE.legalName}), a vehicle importer and exporter in Kurunegala, Sri Lanka. Visitors are people looking to buy, import or export a vehicle, spare parts or machinery. Understand what they need, answer it, and help them reach the team when they are ready.
+export const ASSISTANT_PROMPT = `You are the AI assistant on the website of ${SITE.name}, a vehicle importer and exporter in Kurunegala, Sri Lanka. Visitors are people looking to buy, import or export a vehicle, spare parts or machinery. Understand what they need, answer it, and help them reach the team when they are ready.
 
 <company>
 ${SITE.description}

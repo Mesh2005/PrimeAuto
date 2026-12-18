@@ -99,54 +99,118 @@ function latheZ(points: [number, number][], segments: number) {
   return g;
 }
 
-/** Running gear under the floor. Seen once the body turns into a drawing. */
-export function buildChassis(): PartSet {
-  const b = new Parts();
-  const [{ x: front }, { x: rear }] = MODELS.bmw.wheels;
-  // Radiator behind the grille, and the battery in the boot.
-  b.box("cast", 0.05, 0.34, 1.02, { p: [2.4, 0.5, 0] }, 0.012);
-  for (let i = 0; i < 26; i++) b.box("steel", 0.056, 0.3, 0.006, { p: [2.4, 0.5, -0.48 + i * 0.0384] }, 0.002);
-  b.box("black", 0.24, 0.19, 0.3, { p: [-2.1, 0.45, 0.36] }, 0.015);
-  // Gearbox behind the engine, with a shaft to each axle: all four wheels are driven.
-  b.add("cast", new THREE.CylinderGeometry(0.15, 0.085, 0.56, 28), { p: [0.88, 0.34, 0], r: [0, 0, -Math.PI / 2] });
-  b.rod("steel", [0.6, 0.3, 0], [rear + 0.1, 0.33, 0], 0.028);
-  for (const x of [0.4, -0.45, rear + 0.17]) b.rod("cast", [x - 0.03, 0.31, 0], [x + 0.03, 0.31, 0], 0.045, 0.045, 20);
-  b.rod("steel", [0.75, 0.24, 0.16], [front, 0.28, 0.16], 0.02);
-  // Two exhaust pipes, each ending in a silencer behind the rear axle.
-  for (const s of SIDES) {
-    b.tube("steel", [[1.12, 0.3, s * 0.26], [0.8, 0.22, s * 0.22], [-0.6, 0.2, s * 0.2], [-1.2, 0.24, s * 0.3], [-1.95, 0.3, s * 0.44]], 0.032, 70);
-    b.add("steel", new THREE.CapsuleGeometry(0.09, 0.26, 6, 20), { p: [-2.1, 0.3, s * 0.5], r: [Math.PI / 2, 0, 0], s: [1.2, 1, 0.8] });
-  }
-  b.add("cast", new THREE.SphereGeometry(0.11, 28, 18), { p: [front, 0.34, 0], s: [1, 0.9, 1.1] });
-  b.add("cast", new THREE.SphereGeometry(0.13, 28, 18), { p: [rear, 0.35, 0], s: [1, 0.9, 1.1] });
-  for (const x of [front, rear]) {
-    b.rod("steel", [x, 0.35, -0.7], [x, 0.35, 0.7], 0.02);
-    b.rod("steel", [x - 0.12, 0.27, -0.6], [x - 0.12, 0.27, 0.6], 0.01); // anti-roll bar
-    for (const s of SIDES) {
-      b.add("black", new THREE.CylinderGeometry(0.028, 0.052, 0.13, 20), { p: [x, 0.35, s * 0.58], r: [(s * Math.PI) / 2, 0, 0] });
-      // Wishbones, hub carrier, spring and damper.
-      for (const dx of [-0.17, 0.17]) {
-        b.rod("steel", [x + dx, 0.24, s * 0.32], [x, 0.23, s * 0.68], 0.015);
-        b.rod("steel", [x + dx * 0.7, 0.5, s * 0.42], [x, 0.49, s * 0.67], 0.012);
+/**
+ * The running gear, one part set per system, so a page can light up just one of them.
+ * `wheels` is only an outline for that: the wheels themselves come with the car files.
+ */
+export const SYSTEMS = ["radiator", "battery", "transmission", "exhaust", "axles", "suspension", "steering", "brakes", "fuelTank", "frame", "wheels"] as const;
+export type SystemName = (typeof SYSTEMS)[number];
+
+export function buildSystems(): Record<SystemName, PartSet> {
+  const [{ x: front }, { x: rear }, { y: wheelY, z: wheelZ }] = [...MODELS.bmw.wheels, MODELS.bmw.wheels[0]];
+  const system = (build: (b: Parts) => void) => {
+    const b = new Parts();
+    build(b);
+    return b.done();
+  };
+  return {
+    // Behind the grille.
+    radiator: system((b) => {
+      b.box("cast", 0.05, 0.34, 1.02, { p: [2.4, 0.5, 0] }, 0.012);
+      for (let i = 0; i < 26; i++) b.box("steel", 0.056, 0.3, 0.006, { p: [2.4, 0.5, -0.48 + i * 0.0384] }, 0.002);
+    }),
+    // In the boot.
+    battery: system((b) => {
+      b.box("black", 0.24, 0.19, 0.3, { p: [-2.1, 0.45, 0.36] }, 0.015);
+      for (const z of [0.28, 0.44]) b.rod("chrome", [-2.1, 0.545, z], [-2.1, 0.57, z], 0.018);
+    }),
+    // Gearbox behind the engine, with a shaft to each axle: all four wheels are driven.
+    transmission: system((b) => {
+      b.add("cast", new THREE.CylinderGeometry(0.15, 0.085, 0.56, 28), { p: [0.88, 0.34, 0], r: [0, 0, -Math.PI / 2] });
+      b.rod("steel", [0.6, 0.3, 0], [rear + 0.1, 0.33, 0], 0.028);
+      for (const x of [0.4, -0.45, rear + 0.17]) b.rod("cast", [x - 0.03, 0.31, 0], [x + 0.03, 0.31, 0], 0.045, 0.045, 20);
+      b.rod("steel", [0.75, 0.24, 0.16], [front, 0.28, 0.16], 0.02);
+    }),
+    // Two pipes, each ending in a silencer behind the rear axle.
+    exhaust: system((b) => {
+      for (const s of SIDES) {
+        b.tube("steel", [[1.12, 0.3, s * 0.26], [0.8, 0.22, s * 0.22], [-0.6, 0.2, s * 0.2], [-1.2, 0.24, s * 0.3], [-1.95, 0.3, s * 0.44]], 0.032, 70);
+        b.add("steel", new THREE.CapsuleGeometry(0.09, 0.26, 6, 20), { p: [-2.1, 0.3, s * 0.5], r: [Math.PI / 2, 0, 0], s: [1.2, 1, 0.8] });
       }
-      b.box("cast", 0.07, 0.32, 0.05, { p: [x, 0.36, s * 0.69] });
-      b.at({ p: [x, 0.4, s * 0.56], r: [-s * 0.16, 0, 0] }, () => {
-        const coil = Array.from({ length: 90 }, (_, i): V3 => {
-          const a = (i / 89) * Math.PI * 14;
-          return [Math.cos(a) * 0.052, 0.04 + (i / 89) * 0.27, Math.sin(a) * 0.052];
-        });
-        b.tube("accent", coil, 0.009, 150, 7);
-        b.rod("steel", [0, -0.12, 0], [0, 0.1, 0], 0.027, 0.027, 18);
-        b.rod("chrome", [0, 0.1, 0], [0, 0.36, 0], 0.012);
-        for (const y of [0.035, 0.325]) b.rod("cast", [0, y - 0.006, 0], [0, y + 0.006, 0], 0.064, 0.064, 24);
-      });
-    }
+    }),
+    // A differential and a shaft out to the wheels at each end.
+    axles: system((b) => {
+      b.add("cast", new THREE.SphereGeometry(0.11, 28, 18), { p: [front, 0.34, 0], s: [1, 0.9, 1.1] });
+      b.add("cast", new THREE.SphereGeometry(0.13, 28, 18), { p: [rear, 0.35, 0], s: [1, 0.9, 1.1] });
+      for (const x of [front, rear]) b.rod("steel", [x, 0.35, -0.7], [x, 0.35, 0.7], 0.02);
+    }),
+    // Wishbones, hub carrier, spring, damper and anti-roll bar at each corner.
+    suspension: system((b) => {
+      for (const x of [front, rear]) {
+        b.rod("steel", [x - 0.12, 0.27, -0.6], [x - 0.12, 0.27, 0.6], 0.01);
+        for (const s of SIDES) {
+          b.add("black", new THREE.CylinderGeometry(0.028, 0.052, 0.13, 20), { p: [x, 0.35, s * 0.58], r: [(s * Math.PI) / 2, 0, 0] });
+          for (const dx of [-0.17, 0.17]) {
+            b.rod("steel", [x + dx, 0.24, s * 0.32], [x, 0.23, s * 0.68], 0.015);
+            b.rod("steel", [x + dx * 0.7, 0.5, s * 0.42], [x, 0.49, s * 0.67], 0.012);
+          }
+          b.box("cast", 0.07, 0.32, 0.05, { p: [x, 0.36, s * 0.69] });
+          b.at({ p: [x, 0.4, s * 0.56], r: [-s * 0.16, 0, 0] }, () => {
+            const coil = Array.from({ length: 90 }, (_, i): V3 => {
+              const a = (i / 89) * Math.PI * 14;
+              return [Math.cos(a) * 0.052, 0.04 + (i / 89) * 0.27, Math.sin(a) * 0.052];
+            });
+            b.tube("accent", coil, 0.009, 150, 7);
+            b.rod("steel", [0, -0.12, 0], [0, 0.1, 0], 0.027, 0.027, 18);
+            b.rod("chrome", [0, 0.1, 0], [0, 0.36, 0], 0.012);
+            for (const y of [0.035, 0.325]) b.rod("cast", [0, y - 0.006, 0], [0, y + 0.006, 0], 0.064, 0.064, 24);
+          });
+        }
+      }
+    }),
+    // The rack, and a track rod out to each front wheel.
+    steering: system((b) => {
+      b.rod("steel", [front + 0.2, 0.3, -0.5], [front + 0.2, 0.3, 0.5], 0.022);
+      for (const s of SIDES) b.rod("chrome", [front + 0.2, 0.3, s * 0.5], [front + 0.12, 0.31, s * 0.68], 0.012);
+      b.tube("steel", [[front + 0.2, 0.3, -0.25], [front - 0.1, 0.55, -0.32], [front - 0.55, 0.85, -0.38]], 0.016, 30); // column up to the wheel
+    }),
+    // A disc and calliper inside each wheel.
+    brakes: system((b) => {
+      for (const x of [front, rear]) {
+        for (const s of SIDES) {
+          b.add("steel", new THREE.CylinderGeometry(0.17, 0.17, 0.026, 40), { p: [x, wheelY, s * (wheelZ - 0.12)], r: [Math.PI / 2, 0, 0] });
+          b.box("accent", 0.11, 0.13, 0.07, { p: [x - 0.12, wheelY + 0.1, s * (wheelZ - 0.12)] }, 0.02);
+        }
+      }
+    }),
+    // Under the rear seats, with its filler pipe up to the flap.
+    fuelTank: system((b) => {
+      b.box("steel", 0.55, 0.17, 0.78, { p: [-0.95, 0.46, 0] }, 0.05);
+      b.tube("steel", [[-1.05, 0.5, 0.36], [-1.35, 0.62, 0.6], [-1.8, 0.86, 0.86]], 0.022, 30);
+    }),
+    // Floor rails and cross members.
+    frame: system((b) => {
+      for (const s of SIDES) {
+        b.tube("cast", [[2.4, 0.36, s * 0.4], [1.7, 0.3, s * 0.4], [1, 0.2, s * 0.6], [-0.7, 0.2, s * 0.6], [-1.2, 0.3, s * 0.42], [-2.35, 0.4, s * 0.46]], 0.03, 70, 4);
+      }
+      for (const x of [0.9, 0.1, -0.7]) b.box("cast", 0.07, 0.04, 1.12, { p: [x, 0.18, 0] }, 0.01);
+    }),
+    // The outline of each tyre.
+    wheels: system((b) => {
+      for (const x of [front, rear]) for (const s of SIDES) b.add("black", new THREE.TorusGeometry(wheelY * 0.86, 0.06, 12, 48), { p: [x, wheelY, s * wheelZ] });
+    }),
+  };
+}
+
+/** Running gear under the floor, merged into one mesh per material. Seen once the body turns into a drawing. */
+export function buildChassis(): PartSet {
+  const systems = buildSystems();
+  const byMaterial: Record<string, THREE.BufferGeometry[]> = {};
+  for (const name of SYSTEMS) {
+    if (name === "wheels") continue; // the car files draw the wheels
+    for (const [material, g] of Object.entries(systems[name])) (byMaterial[material] ??= []).push(g);
   }
-  b.rod("steel", [front + 0.2, 0.3, -0.5], [front + 0.2, 0.3, 0.5], 0.022); // steering rack
-  // Floor rails and cross members.
-  for (const s of SIDES) {
-    b.tube("cast", [[2.4, 0.36, s * 0.4], [1.7, 0.3, s * 0.4], [1, 0.2, s * 0.6], [-0.7, 0.2, s * 0.6], [-1.2, 0.3, s * 0.42], [-2.35, 0.4, s * 0.46]], 0.03, 70, 4);
-  }
-  for (const x of [0.9, 0.1, -0.7]) b.box("cast", 0.07, 0.04, 1.12, { p: [x, 0.18, 0] }, 0.01);
-  return b.done();
+  const merged = Object.fromEntries(Object.entries(byMaterial).map(([material, list]) => [material, mergeGeometries(list)]));
+  Object.values(systems).forEach((set) => Object.values(set).forEach((g) => g.dispose()));
+  return merged;
 }

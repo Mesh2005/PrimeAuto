@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Enquire",
-  description: "Send Primeline Auto International an enquiry about a vehicle, motor spares or machinery.",
+  description: "Send PrimeLine Auto an enquiry about a vehicle, motor spares or machinery.",
   alternates: { canonical: "/enquire" },
 };
 

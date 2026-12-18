@@ -107,11 +107,11 @@ function gearPath(teeth: number, r: number, depth: number) {
 
 function SparesArt() {
   return (
-    <svg viewBox="0 0 720 520" className="art" role="img" aria-label="Car parts laid out: brake disc, gears, spring, spark plug, oil filter and piston">
-      {/* brake disc and caliper */}
+    <svg viewBox="0 0 720 520" className="art art-live" role="img" aria-label="Car parts laid out: brake disc, gears, spring, spark plug, oil filter and piston">
+      {/* brake disc and caliper: the disc spins up, then the calliper clamps and brings it to a stop */}
       <g transform="translate(190 188)">
         <circle r="152" fill="#062a5c" opacity=".1" cx="8" cy="12" />
-        <g className="art-spin-slow">
+        <g className="sp-disc">
           <circle r="150" fill="#b9c8d6" />
           <circle r="142" fill="#d9e3ec" />
           {range(6).map((i) => <circle key={i} r={92 + i * 9} fill="none" stroke="#b4c4d3" strokeWidth="1.2" />)}
@@ -127,22 +127,28 @@ function SparesArt() {
             return <g key={i}><circle cx={x} cy={y} r="9" fill="#506780" /><circle cx={x} cy={y} r="5" fill="#e8f4fc" /></g>;
           })}
         </g>
-        <path d="M97 -129 A162 162 0 0 1 97 129 L58 78 A98 98 0 0 0 58 -78Z" fill="#0b4f9c" />
-        <path d="M106 -106 A150 150 0 0 1 106 106" fill="none" stroke="#3eb6e8" strokeWidth="5" />
-        {[-32, 0, 32].map((a) => { const [x, y] = polar(124, a); return <g key={a}><circle cx={x} cy={y} r="15" fill="#083a75" /><circle cx={x} cy={y} r="7" fill="#b9d9ee" /></g>; })}
+        <g className="sp-caliper">
+          <path d="M97 -129 A162 162 0 0 1 97 129 L58 78 A98 98 0 0 0 58 -78Z" fill="#0b4f9c" />
+          <path d="M106 -106 A150 150 0 0 1 106 106" fill="none" stroke="#3eb6e8" strokeWidth="5" />
+          <path className="sp-glow" d="M106 -106 A150 150 0 0 1 106 106" fill="none" stroke="#9be4ff" strokeWidth="12" strokeLinecap="round" />
+          {[-32, 0, 32].map((a) => { const [x, y] = polar(124, a); return <g key={a}><circle cx={x} cy={y} r="15" fill="#083a75" /><circle cx={x} cy={y} r="7" fill="#b9d9ee" /></g>; })}
+        </g>
       </g>
       {/* meshing gears: 20 and 12 teeth, turned at the matching speeds */}
       <g transform="translate(500 124)">
-        <g className="art-gear"><path d={gearPath(20, 78, 13)} fill="#0c1b33" /><circle r="60" fill="#1d3350" />{range(6).map((i) => { const [x, y] = polar(40, i * 60); return <circle key={i} cx={x} cy={y} r="12" fill="#e8f4fc" />; })}<circle r="19" fill="#3eb6e8" /><circle r="9" fill="#e8f4fc" /></g>
+        <g className="sp-gear"><path d={gearPath(20, 78, 13)} fill="#0c1b33" /><circle r="60" fill="#1d3350" />{range(6).map((i) => { const [x, y] = polar(40, i * 60); return <circle key={i} cx={x} cy={y} r="12" fill="#e8f4fc" />; })}<circle r="19" fill="#3eb6e8" /><circle r="9" fill="#e8f4fc" /></g>
       </g>
       <g transform="translate(637 124)">
-        <g className="art-gear-fast"><path d={gearPath(12, 43, 13)} fill="#1a6fbf" /><circle r="30" fill="#0b4f9c" /><circle r="13" fill="#e8f4fc" /></g>
+        <g className="sp-gear-fast"><path d={gearPath(12, 43, 13)} fill="#1a6fbf" /><circle r="30" fill="#0b4f9c" /><circle r="13" fill="#e8f4fc" /></g>
       </g>
-      {/* coil spring */}
+      {/* coil spring: squashes and springs back in time with the piston */}
       <g transform="translate(418 250)">
-        <path d="M-8 0 H108 M-8 232 H108" stroke="#0c1b33" strokeWidth="12" strokeLinecap="round" />
+        <path d="M-8 232 H108" stroke="#0c1b33" strokeWidth="12" strokeLinecap="round" />
+        <g className="sp-spring">
+        <path d="M-8 0 H108" stroke="#0c1b33" strokeWidth="12" strokeLinecap="round" />
         {range(7).map((i) => <path key={i} d={`M4 ${24 + i * 30} L96 ${9 + i * 30}`} stroke="#1a6fbf" strokeWidth="9" strokeLinecap="round" />)}
         {range(7).map((i) => <path key={i} d={`M4 ${24 + i * 30} C-8 ${38 + i * 30} 108 ${27 + i * 30} 96 ${39 + i * 30}`} fill="none" stroke="#3eb6e8" strokeWidth="13" strokeLinecap="round" />)}
+        </g>
       </g>
       {/* spark plug */}
       <g transform="translate(602 246)">
@@ -154,6 +160,13 @@ function SparesArt() {
         <path d="M-20 144 h40 v56 h-40Z" fill="#7c91a6" />
         {range(7).map((i) => <path key={i} d={`M-22 ${149 + i * 7.6} l44 4`} stroke="#4a6077" strokeWidth="3" />)}
         <path d="M-4 200 h8 v12 h-8Z M14 200 v24 h-20" fill="none" stroke="#4a6077" strokeWidth="5" />
+        <g transform="translate(1 218)">
+          <g className="sp-spark">
+            <circle r="22" fill="#3eb6e8" opacity=".35" />
+            <path d="M0 -20 L4 -5 L19 -8 L7 2 L15 15 L1 7 L-9 18 L-5 3 L-19 -2 L-5 -5Z" fill="#ffcb62" />
+            <circle r="5" fill="#fff" />
+          </g>
+        </g>
       </g>
       {/* oil filter */}
       <g transform="translate(60 372)">
@@ -161,16 +174,22 @@ function SparesArt() {
         <path d="M0 14 A14 14 0 0 1 14 0 H30 V128 H14 A14 14 0 0 1 0 114Z" fill="#fff" opacity=".14" />
         <path d="M0 44 H118 V92 H0Z" fill="#fff" />
         <text x="59" y="76" textAnchor="middle" className="display" fontSize="22" fill="#062a5c">PRIME</text>
+        <clipPath id="sp-filter"><rect width="118" height="128" rx="14" /></clipPath>
+        <g clipPath="url(#sp-filter)"><path className="sp-shine" d="M-70 -10 h34 l-40 148 h-34Z" fill="#fff" opacity=".35" /></g>
         {range(11).map((i) => <path key={i} d={`M${10 + i * 9.8} 4 v20`} stroke="#062a5c" strokeWidth="4" />)}
       </g>
       {/* piston and rod */}
       <g transform="translate(292 372)">
-        <path d="M-12 50 L-16 112 A26 26 0 1 0 16 112 L12 50Z" fill="#7c91a6" transform="rotate(-8 0 40)" />
-        <circle cx="13" cy="124" r="14" fill="#e8f4fc" />
+        <g className="sp-piston">
+        <g className="sp-rod">
+          <path d="M-12 50 L-16 112 A26 26 0 1 0 16 112 L12 50Z" fill="#7c91a6" transform="rotate(-8 0 40)" />
+          <circle cx="13" cy="124" r="14" fill="#e8f4fc" />
+        </g>
         <rect x="-52" width="104" height="66" rx="7" fill="#b9c8d6" />
         <path d="M-52 12 h104 M-52 22 h104 M-52 32 h104" stroke="#506780" strokeWidth="4" />
         <circle cy="49" r="10" fill="#506780" />
         <rect x="-52" width="20" height="66" rx="7" fill="#fff" opacity=".45" />
+        </g>
       </g>
     </svg>
   );

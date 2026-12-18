@@ -1,10 +1,10 @@
 "use client";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { exportHref } from "@/lib/site";
 import { useReducedMotion } from "@/lib/motion";
-import { SceneBoundary, useOnScreen } from "./Scene3D";
+import { SceneBoundary, useNearOnce, useOnScreen } from "./Scene3D";
 import type { Route } from "./three/GlobeScene";
 
 const GlobeScene = dynamic(() => import("./three/GlobeScene"), { ssr: false });
@@ -29,12 +29,8 @@ export function GlobeSection() {
   const origin = useRef<HTMLSpanElement>(null);
   const near = useOnScreen(box, "200px");
   const reduced = useReducedMotion();
-  // Build the globe while the visitor is still reading the top of the page, so reaching it causes no hitch.
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => {
-    const timer = window.setTimeout(() => setLoaded(true), 6000);
-    return () => window.clearTimeout(timer);
-  }, []);
+  // Built a screen ahead of the visitor, so reaching it causes no hitch and the top of the page loads alone.
+  const loaded = useNearOnce(box);
 
   return (
     <section className="overflow-hidden bg-ice">
@@ -59,7 +55,7 @@ export function GlobeSection() {
           <Link href={exportHref(REGIONS[region].name)} className="btn mt-8 bg-navy text-white hover:bg-blue">Ask about export</Link>
         </div>
         <div ref={box} className="relative -mx-4 aspect-square max-h-[42rem] lg:mx-0 lg:w-full">
-          {(loaded || near) && (
+          {loaded && (
             <SceneBoundary>
               <GlobeScene origin={origin} routes={ROUTES} region={region} focus={REGIONS[region].focus} active={near} reduced={reduced} />
             </SceneBoundary>

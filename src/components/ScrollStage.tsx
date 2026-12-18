@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import { Children, useEffect, useRef, type ReactNode } from "react";
 import { useReducedMotion } from "@/lib/motion";
-import { SceneBoundary, useOnScreen } from "./Scene3D";
+import { SceneBoundary, useNearOnce, useOnScreen } from "./Scene3D";
 import type { Pose } from "./three/StoryScene";
 
 const StoryScene = dynamic(() => import("./three/StoryScene"), { ssr: false });
@@ -13,6 +13,7 @@ export function ScrollStage({ poses, children }: { poses: Pose[]; children: Reac
   const items = useRef<HTMLDivElement>(null);
   const chapter = useRef(0);
   const active = useOnScreen(root);
+  const near = useNearOnce(root);
   const reduced = useReducedMotion();
 
   useEffect(() => {
@@ -43,9 +44,11 @@ export function ScrollStage({ poses, children }: { poses: Pose[]; children: Reac
   return (
     <div ref={root} className="lg:wrap lg:grid lg:grid-cols-[1fr_1.15fr] lg:gap-14">
       <div className="studio sticky top-18 z-10 h-[34svh] overflow-hidden lg:top-24 lg:order-2 lg:my-6 lg:h-[calc(100svh-7.5rem)] lg:rounded-2xl">
-        <SceneBoundary>
-          <StoryScene poses={poses} chapter={chapter} active={active} reduced={reduced} />
-        </SceneBoundary>
+        {near && (
+          <SceneBoundary>
+            <StoryScene poses={poses} chapter={chapter} active={active} reduced={reduced} />
+          </SceneBoundary>
+        )}
       </div>
       <div ref={items}>
         {Children.map(children, (child) => (

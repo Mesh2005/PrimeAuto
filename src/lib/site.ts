@@ -1,8 +1,6 @@
 /** All company facts and page copy that repeat across the site live here. */
 export const SITE = {
-  name: "Primeline Auto International",
-  /** The registered company name, shown with the copyright line. Change it only if the registration changes. */
-  legalName: "Prime Auto International (Pvt) Ltd.",
+  name: "PrimeLine Auto",
   url: "https://primeautointernational.com",
   description:
     "Importers and exporters in all kinds of brand new and used motor vehicles. Specialists in motor spares and machineries, with 35+ years of experience.",
@@ -19,10 +17,11 @@ export const SITE = {
 } as const;
 
 export const NAV = [
-  { label: "Brands", href: "/brands" },
-  { label: "Machinery", href: "/machinery" },
   { label: "Services", href: "/services" },
-  { label: "How to Buy", href: "/how-to-buy" },
+  { label: "Brands", href: "/brands" },
+  { label: "Spare Parts", href: "/spare-parts" },
+  { label: "Machinery", href: "/machinery" },
+  { label: "Heavy Duty", href: "/heavy-duty" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
   { label: "Enquire", href: "/enquire" },
@@ -165,6 +164,7 @@ export const INTERESTS = [
   { slug: "used", label: "Used vehicles" },
   { slug: "spares", label: "Motor spares" },
   { slug: "machinery", label: "Machinery" },
+  { slug: "heavy", label: "Heavy duty and commercial trucks" },
 ] as const;
 
 export const SERVICES = [

@@ -24,7 +24,8 @@ export type CarState = {
 
 preloadCars("bmw");
 const SHADOW = shadowOf(MODELS.bmw);
-const ENGINE: [number, number, number] = [1.48, 0.52, 0];
+/** Where the engine sits under the bonnet. */
+export const ENGINE: [number, number, number] = [1.48, 0.52, 0];
 /** Each door swings out around its front edge. `side` is 1 on the right, -1 on the left. */
 const DOORS = [
   { part: "doorFL", x: 1.02, side: 1, open: 0.95 },

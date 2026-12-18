@@ -13,6 +13,8 @@ export type HeroInput = {
   chapter: number;
   /** extra rotation from dragging, in radians */
   yaw: number;
+  /** the car a visitor picked by colour (0 sedan, 1 SUV, 2 hatchback), or null to show all three */
+  pick: number | null;
 };
 
 type Shot = { az: number; el: number; dist: number; y: number; x: number; z: number };
@@ -39,7 +41,43 @@ const COMPANIONS = [
   { model: "mini", x: -2, z: -3.2, delay: 0.85, leave: [0.04, 0.56] },
 ] as const;
 preloadCars("landCruiser", "mini");
-const DRIVE_OFF = 17;
+
+/** Where each car parks on the floor, sedan first: the camera moves in on the one that was picked. */
+const PARKED = [{ x: 0, z: 0 }, ...COMPANIONS.map(({ x, z }) => ({ x, z }))];
+/** Past this distance along its lane a car is out of shot; one that comes back starts from BEHIND. */
+const GONE = 16;
+const BEHIND = -14;
+const FAR = 40;
+/** How far into the story (in chapters) a picked car stays before the sedan takes over. */
+const PICK_HOLD = 0.5;
+
+/** One car's run along its lane: 0 is parked, positive is driven off ahead, negative is still coming in. */
+type Lane = { pos: number; speed: { current: number }; lastSpeed: number; pitch: number };
+
+/** Drives a lane towards parked or away, and gives the nose lift or dip that goes with the speed change. */
+function driveLane(lane: Lane, wanted: boolean, reduced: boolean, dt: number) {
+  if (reduced || dt <= 0) {
+    lane.pos = wanted ? 0 : GONE;
+    lane.speed.current = 0;
+    lane.pitch = 0;
+    return;
+  }
+  if (wanted && lane.pos >= GONE) {
+    lane.pos = BEHIND; // already out of shot: come back in from behind rather than reversing
+    lane.speed.current = 0;
+  }
+  lane.pos = follow(lane.pos, wanted ? 0 : FAR, lane.speed, wanted ? 0.75 : 1.4, dt);
+  if (!wanted && lane.pos >= GONE) {
+    lane.pos = GONE;
+    lane.speed.current = 0;
+  }
+  // Accelerating lifts the nose, braking dips it.
+  const accel = (lane.speed.current - lane.lastSpeed) / dt;
+  lane.lastSpeed = lane.speed.current;
+  const target = Math.max(-0.018, Math.min(0.02, accel * 0.0012));
+  lane.pitch += (target - lane.pitch) * Math.min(1, dt * 8);
+}
+
 const LAST_IN = ARRIVE + COMPANIONS[1].delay;
 
 /** Distance still to cover, easing to a stop, with the nose dip under braking that then settles. */
@@ -119,6 +157,10 @@ function Rig({ input, captions, paints, reduced }: RigProps) {
   const otherBeams = useMemo(() => COMPANIONS.map(() => ({ value: 0 })), []);
   const chapterSpeed = useRef(0);
   const yawSpeed = useRef(0);
+  const lanes = useMemo(() => PARKED.map((): Lane => ({ pos: 0, speed: { current: 0 }, lastSpeed: 0, pitch: 0 })), []);
+  // Where the camera looks while a single car is picked, and how far it has moved in on it (0 to 1).
+  const focus = useRef({ x: LINE_UP.x, z: LINE_UP.z, amount: 0 });
+  const focusSpeed = useMemo(() => ({ x: { current: 0 }, z: { current: 0 }, amount: { current: 0 } }), []);
 
   useFrame(({ camera, size, scene }, rawDt) => {
     if (!isReady(scene)) return;
@@ -138,28 +180,50 @@ function Rig({ input, captions, paints, reduced }: RigProps) {
     beams.value = (0.75 - ramp(s.time, ARRIVE * 0.6, LAST_IN + 0.4) * 0.6) * state.lamps;
     state.xray = ramp(c, 0.6, 1.4) * (1 - ramp(c, 2.3, 2.85));
     state.explode = ramp(c, 1.45, 2) * (1 - ramp(c, 2.1, 2.5));
-    state.travel = ramp(c, 2.4, 3) * 0.5 - roll;
+    // Which cars belong on the floor. In the line-up: the picked one, or all three. Once the
+    // story starts only the sedan stays, and it drives back in if it had been sent away.
+    const pick = input.current.pick;
+    // A picked car holds the floor for the first half screen of scrolling, so reaching the swatches does not undo the pick.
+    const inLineUp = (k: number) => pick === null || pick === k;
+    const lineUpEnds = (k: number) => (pick === k ? PICK_HOLD : COMPANIONS[k - 1].leave[0] + 0.04);
+    lanes.forEach((lane, k) => {
+      const wanted = k === 0 ? inLineUp(0) || c > PICK_HOLD : inLineUp(k) && c < lineUpEnds(k);
+      driveLane(lane, wanted, reduced, dt);
+    });
+
+    const sedan = lanes[0];
+    state.travel = ramp(c, 2.4, 3) * 0.5 - roll + sedan.pos;
+    state.pitch += reduced ? 0 : sedan.pitch;
 
     if (car.current) {
-      car.current.position.x = -roll;
+      car.current.position.x = -roll + sedan.pos;
+      car.current.visible = sedan.pos < GONE;
     }
     if (stand.current) stand.current.rotation.y = s.yaw;
 
-    COMPANIONS.forEach(({ x, delay, leave }, i) => {
+    COMPANIONS.forEach(({ x, delay }, i) => {
       const group = others.current[i];
       if (!group) return;
+      const lane = lanes[i + 1];
       const time = Math.max(0, s.time - delay);
       const inbound = arrival(time);
-      const gone = Math.min(1, Math.max(0, (c - leave[0]) / (leave[1] - leave[0])));
-      const out = DRIVE_OFF * gone * gone; // pulls away gently, then gathers speed
       const look = otherStates[i];
-      group.visible = gone < 1 && (time > 0 || reduced); // each appears as its headlights come on
-      group.position.x = x - inbound.roll + out;
-      look.travel = out - inbound.roll;
-      look.pitch = reduced ? 0 : inbound.pitch + 0.02 * ramp(gone, 0, 0.12) * (1 - ramp(gone, 0.3, 0.8)); // nose lifts as it sets off
+      group.visible = lane.pos < GONE && (time > 0 || reduced); // each appears as its headlights come on
+      group.position.x = x - inbound.roll + lane.pos;
+      look.travel = lane.pos - inbound.roll;
+      look.pitch = reduced ? 0 : inbound.pitch + lane.pitch;
       look.lamps = ramp(time, 0, 0.15);
       otherBeams[i].value = 0.75 * (1 - ramp(s.time, ARRIVE * 0.6, LAST_IN + 0.4));
     });
+
+    // Move in on the picked car while the line-up is on screen; let go as the story starts.
+    const f = focus.current;
+    if (pick !== null) {
+      f.x = reduced ? PARKED[pick].x : follow(f.x, PARKED[pick].x, focusSpeed.x, 0.5, dt);
+      f.z = reduced ? PARKED[pick].z : follow(f.z, PARKED[pick].z, focusSpeed.z, 0.5, dt);
+    }
+    f.amount = reduced ? (pick === null ? 0 : 1) : follow(f.amount, pick === null ? 0 : 1, focusSpeed.amount, 0.5, dt);
+    const closeIn = f.amount * (1 - ramp(c, PICK_HOLD - 0.1, PICK_HOLD + 0.4));
 
     const tall = size.width / size.height <= 1.05;
     const from = (k: number) => (k === 0 && tall ? LINE_UP_TALL : SHOTS[k]);
@@ -171,10 +235,12 @@ function Rig({ input, captions, paints, reduced }: RigProps) {
     const aspect = size.width / size.height;
     const wide = !tall;
     // Beside the copy there is room for three cars only on a wide window, so step back on smaller ones.
-    const dist = mix("dist") * (wide ? Math.max(1, 1.62 / aspect, 1 + (1440 / size.width - 1) * 1.25 * (1 - ramp(c, 0, 1))) : Math.min(2.1, 1.12 / aspect));
+    const lineUpDist = mix("dist") * (wide ? Math.max(1, 1.62 / aspect, 1 + (1440 / size.width - 1) * 1.25 * (1 - ramp(c, 0, 1))) : Math.min(2.1, 1.12 / aspect));
+    // One car needs much less room than three.
+    const dist = lineUpDist * THREE.MathUtils.lerp(1, 0.62, closeIn);
     const y = mix("y");
-    const x = mix("x");
-    const z = mix("z");
+    const x = THREE.MathUtils.lerp(mix("x"), f.x, closeIn);
+    const z = THREE.MathUtils.lerp(mix("z"), f.z, closeIn);
     camera.position.set(x + Math.sin(az) * Math.cos(el) * dist, y + Math.sin(el) * dist, z + Math.cos(az) * Math.cos(el) * dist);
     camera.lookAt(x, y, z);
     // Keep the car clear of the copy: to the right on wide screens, up on tall ones.
@@ -194,7 +260,8 @@ function Rig({ input, captions, paints, reduced }: RigProps) {
       const group = k ? others.current[k - 1] : car.current;
       if (!el || !group) return;
       const parked = ARRIVE + (k ? COMPANIONS[k - 1].delay : 0);
-      const shown = ramp(s.time, parked - 0.2, parked + 0.5) * (1 - ramp(c, 0.03, 0.14)) * (1 - ramp(turn, 0.12, 0.4));
+      const away = 1 - ramp(Math.abs(lanes[k].pos), 0.1, 1.2); // a car on the move loses its caption
+      const shown = ramp(s.time, parked - 0.2, parked + 0.5) * (1 - ramp(c, 0.03, 0.14)) * (1 - ramp(turn, 0.12, 0.4)) * away;
       el.style.opacity = shown.toFixed(3);
       el.style.visibility = shown > 0.02 ? "visible" : "hidden";
       if (shown < 0.02) return;

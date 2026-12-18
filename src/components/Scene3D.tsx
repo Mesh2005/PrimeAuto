@@ -46,3 +46,19 @@ export function useOnScreen(ref: RefObject<HTMLElement | null>, margin = "0px") 
   }, [ref, margin]);
   return seen;
 }
+
+/**
+ * Turns true the first time the element comes within `margin` of the screen, and stays true.
+ * Used to build a 3D scene only when the visitor is about to reach it, so a page never sets up
+ * several scenes at once on load.
+ */
+export function useNearOnce(ref: RefObject<HTMLElement | null>, margin = "100% 0px") {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (near || !ref.current) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: margin });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [ref, margin, near]);
+  return near;
+}

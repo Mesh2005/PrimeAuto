@@ -94,6 +94,9 @@ html[data-motion="full"] .intro > :nth-child(2) { animation-delay: 0.14s; }
 html[data-motion="full"] .intro > :nth-child(3) { animation-delay: 0.28s; }
 html[data-motion="full"] .intro > :nth-child(4) { animation-delay: 1.9s; }
 
+/* The card for a part picked in the parts explorer. */
+.pop-in { animation: page-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
 /* Service illustrations */
 .art { display: block; width: 100%; max-height: min(72svh, 40rem); overflow: hidden; border-radius: 1.5rem; }
 .art-spin, .art-spin-slow, .art-gear, .art-gear-fast { transform-box: fill-box; transform-origin: center; }
@@ -112,6 +115,72 @@ html[data-motion="full"] {
   & :not([data-seen="true"]) > .art * { animation-play-state: paused; }
 }
 @keyframes turn { to { transform: rotate(1turn); } }
+
+/*
+ * The spare parts illustration, as one working loop on a 2 s beat. Like the hero cars it moves
+ * whatever the system motion setting (see the reduced rule below), and only while on screen.
+ */
+.art-live {
+  & .sp-disc, & .sp-gear, & .sp-gear-fast, & .sp-spark { transform-box: fill-box; transform-origin: center; }
+  & .sp-disc { animation: sp-disc 6s infinite; }
+  & .sp-caliper { animation: sp-clamp 6s ease-in-out infinite; }
+  & .sp-glow { opacity: 0; animation: sp-glow 6s ease-in-out infinite; }
+  /* 20 and 12 teeth: the small gear turns 20/12 times as fast so the teeth stay meshed. */
+  & .sp-gear { animation: turn 10s linear infinite; }
+  & .sp-gear-fast { animation: turn 6s linear infinite reverse; }
+  & .sp-spring { transform-box: fill-box; transform-origin: 50% 100%; animation: sp-spring 2s ease-in-out infinite; }
+  & .sp-piston { animation: sp-piston 2s ease-in-out infinite; }
+  & .sp-rod { transform-box: fill-box; transform-origin: 50% 6%; animation: sp-rod 2s ease-in-out infinite; }
+  & .sp-spark { opacity: 0; animation: sp-spark 2s ease-out infinite; }
+  & .sp-shine { animation: sp-shine 4s ease-in-out infinite; }
+}
+:not([data-seen="true"]) > .art-live * { animation-play-state: paused; }
+/* Spins up, then the calliper clamps at 62% and the disc slows to a stop before the next run. */
+@keyframes sp-disc {
+  0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.5, 0, 1, 1); }
+  20% { transform: rotate(60deg); animation-timing-function: linear; }
+  62% { transform: rotate(330deg); animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1); }
+  92%, 100% { transform: rotate(390deg); }
+}
+@keyframes sp-clamp { 0%, 58%, 100% { transform: translateX(0); } 64%, 90% { transform: translateX(-7px); } }
+@keyframes sp-glow { 0%, 58%, 100% { opacity: 0; } 66%, 86% { opacity: 0.85; } }
+@keyframes sp-spring { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.8); } }
+@keyframes sp-piston { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22px); } }
+@keyframes sp-rod { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(7deg); } 75% { transform: rotate(-7deg); } }
+@keyframes sp-spark { 0%, 44% { opacity: 0; transform: scale(0.3); } 50% { opacity: 1; transform: scale(1.15); } 62%, 100% { opacity: 0; transform: scale(0.8); } }
+@keyframes sp-shine { 0%, 15% { transform: translateX(0); } 65%, 100% { transform: translateX(250px); } }
+
+/* Heavy equipment cards: each machine works while its card is hovered or focused. */
+.eq :is(.eq-arm, .eq-stick, .eq-blade, .eq-lift, .eq-grade, .eq-roll, .eq-boom, .eq-hook, .eq-tip, .eq-deck) { transform-box: view-box; }
+.eq:is(:hover, :focus-visible) {
+  & .eq-arm { animation: eq-dig 2.4s ease-in-out infinite; }
+  & .eq-stick { animation: eq-curl 2.4s ease-in-out infinite; }
+  & .eq-blade { animation: eq-push 1.6s ease-in-out infinite; }
+  & .eq-lift { animation: eq-lift 2.4s ease-in-out infinite; }
+  & .eq-grade { animation: eq-push 2s ease-in-out infinite; }
+  & .eq-roll { animation: turn 1.6s linear infinite reverse; }
+  & .eq-track { animation: eq-track 0.5s linear infinite; }
+  & .eq-boom { animation: eq-boom 3s ease-in-out infinite; }
+  & .eq-hook { animation: eq-sway 1.5s ease-in-out infinite; }
+  & .eq-tip { animation: eq-tip 3s ease-in-out infinite; }
+  & .eq-drive { animation: eq-bob 0.5s ease-in-out infinite alternate; }
+  & .eq-load { animation: eq-bob 0.6s ease-in-out infinite alternate; }
+  & .eq-mix { animation: eq-mix 1.2s linear infinite; }
+  & .eq-fork { animation: eq-fork 2.6s ease-in-out infinite; }
+  & .eq-deck { animation: eq-deck 2.6s ease-in-out infinite; }
+}
+@keyframes eq-dig { 0%, 100% { transform: none; } 50% { transform: rotate(-9deg); } }
+@keyframes eq-curl { 0%, 100% { transform: none; } 50% { transform: rotate(16deg); } }
+@keyframes eq-push { 0%, 100% { transform: none; } 50% { transform: translateX(-6px); } }
+@keyframes eq-lift { 0%, 100% { transform: none; } 50% { transform: rotate(14deg); } }
+@keyframes eq-boom { 0%, 100% { transform: none; } 50% { transform: rotate(5deg); } }
+@keyframes eq-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes eq-track { to { stroke-dashoffset: -20; } }
+@keyframes eq-tip { 0%, 15%, 100% { transform: none; } 50%, 65% { transform: rotate(-22deg); } }
+@keyframes eq-bob { to { transform: translateY(-2px); } }
+@keyframes eq-mix { to { transform: translateX(-30px); } }
+@keyframes eq-fork { 0%, 100% { transform: none; } 45%, 60% { transform: translateY(-64px); } }
+@keyframes eq-deck { 0%, 100% { transform: none; } 50% { transform: rotate(-6deg); } }
 @keyframes scan { from { transform: translateX(-296px); } to { transform: translateX(296px); } }
 @keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
 @keyframes boom { 0%, 100% { transform: rotate(-5deg); } 45%, 60% { transform: rotate(3deg); } }
@@ -124,7 +193,8 @@ html[data-motion="full"] {
 html[data-motion="reduced"] {
   &::view-transition-group(*) { animation: none !important; }
   &::view-transition-new(.page-in) { animation: 220ms ease-out both fade-in !important; }
-  & *, & *::before, & *::after { animation-duration: 0.01ms !important; transition-property: color, background-color, border-color, opacity, box-shadow !important; }
+  /* The spare parts illustration (.art-live) always plays, and the page-loading bar keeps its timing. */
+  & :not(.art-live *, .nav-progress), & :not(.art-live *)::before, & :not(.art-live *)::after { animation-duration: 0.01ms !important; transition-property: color, background-color, border-color, opacity, box-shadow !important; }
 }
 
 /* Chat window */

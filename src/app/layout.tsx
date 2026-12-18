@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Saira } from "next/font/google";
 import { Chat } from "@/components/Chat";
 import { Header } from "@/components/Header";
+import { NavProgress } from "@/components/NavProgress";
 import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { MOTION_SCRIPT } from "@/lib/motion-script";
@@ -24,7 +25,6 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "AutoDealer",
   name: SITE.name,
-  legalName: SITE.legalName,
   url: SITE.url,
   logo: `${SITE.url}/logo-mark.png`,
   image: `${SITE.url}/og-image.jpg`,
@@ -44,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="btn sr-only z-50 bg-navy text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
           Skip to content
         </a>
+        <NavProgress />
         <SmoothScroll />
         <Header />
         <main id="main" className="flex-1">{children}</main>

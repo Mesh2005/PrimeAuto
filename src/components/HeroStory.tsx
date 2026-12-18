@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { preload } from "react-dom";
 import { setMotion, useReducedMotion } from "@/lib/motion";
 import { BODY_STYLES, brandHref, CAR_PAINTS } from "@/lib/site";
@@ -12,19 +12,20 @@ import type { HeroInput } from "./three/HeroScene";
 
 const HeroScene = dynamic(() => import("./three/HeroScene"), { ssr: false });
 
+/** Each colour belongs to one car: `car` is its place in BODY_STYLES (0 sedan, 1 SUV, 2 hatchback). */
 const PAINTS = [
-  { name: "Red", hex: CAR_PAINTS.red },
-  { name: "White", hex: CAR_PAINTS.white },
-  { name: "Black", hex: CAR_PAINTS.black },
+  { name: "Red", hex: CAR_PAINTS.red, car: 1 },
+  { name: "White", hex: CAR_PAINTS.white, car: 0 },
+  { name: "Black", hex: CAR_PAINTS.black, car: 2 },
 ];
-/** One car in each colour until a visitor picks one for all three. Same order as BODY_STYLES. */
-const MIXED = PAINTS.map((p) => p.hex);
+/** Body colour of each car, in BODY_STYLES order: white sedan, red SUV, black hatchback. */
+const CAR_COLOURS = BODY_STYLES.map((_, k) => PAINTS.find((p) => p.car === k)!.hex);
 
 const CHAPTERS = [
   {
     title: "Checked before you see it",
     body: "Our team checks condition, documents and import readiness, so you only review options that fit.",
-    link: { href: "/how-to-buy", label: "See how to buy" },
+    link: { href: "/#how-to-buy", label: "See how to buy" },
   },
   {
     title: "Every part, down to the spring",
@@ -40,7 +41,8 @@ const CHAPTERS = [
 
 const NAV_LABELS = ["Welcome", "Checks", "Parts", "Handover"];
 
-const SECTION = "flex h-[125svh] flex-col";
+// One screen of scrolling per chapter: no extra run-out between them.
+const SECTION = "flex h-[calc(100svh-4.5rem)] flex-col";
 const PANEL = "wrap flex h-[calc(100svh-4.5rem)] flex-col justify-end pb-8 lg:justify-center lg:pb-24";
 
 const CAR_FILES = ["bmw-7-series", "toyota-land-cruiser-300", "mini-cooper-s"];
@@ -49,11 +51,16 @@ export function HeroStory() {
   // Fetch the cars alongside the page rather than after its scripts have run.
   for (const file of CAR_FILES) preload(`/models/${file}.glb`, { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
   const root = useRef<HTMLElement>(null);
-  const input = useRef<HeroInput>({ chapter: 0, yaw: 0 });
+  const input = useRef<HeroInput>({ chapter: 0, yaw: 0, pick: null });
   const captions = useRef<(HTMLElement | null)[]>([]);
   const drag = useRef<{ x: number; yaw: number; speed: number } | null>(null);
   const [paint, setPaint] = useState<(typeof PAINTS)[number] | null>(null);
-  const paints = useMemo(() => (paint ? PAINTS.map(() => paint.hex) : MIXED), [paint]);
+  // Picking a colour keeps its car and sends the other two away; picking it again brings them back.
+  const choose = (p: (typeof PAINTS)[number]) => {
+    const next = p === paint ? null : p;
+    setPaint(next);
+    input.current.pick = next ? next.car : null;
+  };
   const [current, setCurrent] = useState(0);
   const active = useOnScreen(root);
   const reduced = useReducedMotion();
@@ -113,7 +120,8 @@ export function HeroStory() {
         onLostPointerCapture={onUp}
       >
         <SceneBoundary>
-          <HeroScene input={input} captions={captions} paints={paints} active={active} reduced={reduced} />
+          {/* The cars always drive in on load and drive off when a colour is picked, whatever the system motion setting. */}
+          <HeroScene input={input} captions={captions} paints={CAR_COLOURS} active={active} reduced={false} />
         </SceneBoundary>
         {BODY_STYLES.map(({ title, car, brands }, i) => (
           <div key={title} ref={(el) => { captions.current[i] = el; }} className="invisible absolute left-0 top-0 flex [@media(max-height:740px)]:max-lg:hidden flex-col items-center gap-1.5 will-change-transform" onPointerDown={(e) => e.stopPropagation()}>
@@ -162,15 +170,15 @@ export function HeroStory() {
                 <button
                   key={p.hex}
                   type="button"
-                  aria-label={p.name}
+                  aria-label={`${p.name} ${BODY_STYLES[p.car].title}`}
                   aria-pressed={p === paint}
-                  onClick={() => setPaint(p)}
+                  onClick={() => choose(p)}
                   className="group flex size-11 items-center justify-center first:-ml-2"
                 >
                   <span className="size-7 rounded-full border-2 border-white/60 ring-cyan ring-offset-2 ring-offset-navy transition-shadow group-hover:border-white group-aria-pressed:ring-2" style={{ background: p.hex }} />
                 </button>
               ))}
-              <span className="ml-3 text-sm text-white/80 max-sm:sr-only">{paint ? `All in ${paint.name.toLowerCase()}.` : "Pick a colour."} Drag to turn the cars.</span>
+              <span className="ml-3 text-sm text-white/80 max-sm:sr-only">{paint ? `${paint.name} ${BODY_STYLES[paint.car].title}. Pick ${paint.name.toLowerCase()} again to see all three.` : "Pick a colour to choose a car. Drag to turn the cars."}</span>
               {reduced && (
                 <button type="button" onClick={() => setMotion("full")} className="inline-flex min-h-11 basis-full whitespace-nowrap items-center gap-2 font-semibold underline underline-offset-4 hover:text-cyan">
                   <svg viewBox="0 0 12 12" className="size-3" aria-hidden><path d="M2 1 L11 6 L2 11Z" fill="currentColor" /></svg>

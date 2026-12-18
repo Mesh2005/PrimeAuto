@@ -37,7 +37,8 @@ function Rig({ poses, chapter, reduced }: Props) {
     const drift = reduced ? 0 : Math.sin(clock.elapsedTime * 0.35) * 5;
     const az = THREE.MathUtils.degToRad(mix("az") + drift);
     const el = THREE.MathUtils.degToRad(mix("el"));
-    const dist = mix("dist") * Math.max(1, 1.26 / (size.width / size.height));
+    // Step back on narrow panels so the whole car, nose to tail, fits even in the side-on pose.
+    const dist = mix("dist") * Math.max(1, 1.45 / (size.width / size.height));
     const y = mix("y");
     camera.position.set(Math.sin(az) * Math.cos(el) * dist, y + Math.sin(el) * dist, Math.cos(az) * Math.cos(el) * dist);
     camera.lookAt(0, y, 0);

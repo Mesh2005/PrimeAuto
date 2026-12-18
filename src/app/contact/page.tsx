@@ -6,7 +6,7 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Call, WhatsApp, email or visit Primeline Auto International on Colombo Road, Kurunegala, Sri Lanka.",
+  description: "Call, WhatsApp, email or visit PrimeLine Auto on Colombo Road, Kurunegala, Sri Lanka.",
   alternates: { canonical: "/contact" },
 };
 
@@ -42,7 +42,7 @@ export default function Contact() {
           </div>
         </div>
         <div>
-          <iframe title="Map showing the Primeline Auto head office" src={embed} loading="lazy" className="h-96 w-full rounded-2xl border border-line lg:h-[32rem]" />
+          <iframe title="Map showing the PrimeLine Auto head office" src={embed} loading="lazy" className="h-96 w-full rounded-2xl border border-line lg:h-[32rem]" />
           <a href={`https://www.google.com/maps?q=${lat},${lng}`} target="_blank" rel="noopener noreferrer" className={`${link} mt-3 inline-flex min-h-11 items-center`}>Open in Google Maps</a>
         </div>
       </div>

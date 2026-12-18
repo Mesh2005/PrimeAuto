@@ -124,14 +124,14 @@ export function Chat() {
   return (
     <section
       role="dialog"
-      aria-label="Primeline Auto AI assistant"
+      aria-label="PrimeLine Auto AI assistant"
       onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
       style={{ viewTransitionName: "assistant" }}
       className="chat-panel fixed inset-x-2 bottom-2 z-40 flex h-[min(40rem,calc(100dvh-1rem))] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl shadow-deep/40 ring-1 ring-navy/10 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[min(40rem,calc(100dvh-7rem))] sm:w-100"
     >
       <header className="flex items-center gap-1 bg-navy py-3 pl-5 pr-2 text-white">
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg">Primeline Auto AI</h2>
+          <h2 className="text-lg">PrimeLine Auto AI</h2>
           <p className="text-sm leading-snug text-white/75">Answers are written by AI</p>
         </div>
         {messages.length > 0 && <button type="button" onClick={restart} className="min-h-11 rounded-md px-2 text-sm font-semibold text-white/85 hover:text-white hover:underline">Start again</button>}

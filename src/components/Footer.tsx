@@ -24,14 +24,18 @@ export function Footer() {
               ))}
             </ul>
           </nav>
-          <ul className="flex flex-wrap content-start gap-x-6">
+          {/* Right padding keeps the numbers and email clear of the chat and WhatsApp buttons */}
+          <ul className="flex flex-wrap content-start gap-x-6 pr-20 sm:pr-36">
             {SITE.phones.map((p) => (
               <li key={p.href}>
                 <a href={p.href} className={LINK}>{p.label}</a>
               </li>
             ))}
             <li>
-              <a href={`mailto:${SITE.email}`} className={`${LINK} break-all`}>{SITE.email}</a>
+              <a href={`mailto:${SITE.email}`} className={`${LINK} wrap-anywhere`}>
+                {/* When the address has to wrap, it wraps before the @ rather than mid-word */}
+                {SITE.email.split("@")[0]}<wbr />@{SITE.email.split("@")[1]}
+              </a>
             </li>
           </ul>
         </div>
@@ -39,7 +43,7 @@ export function Footer() {
           <div className="wrap py-4 text-sm text-white/70">
             {/* The gap on the right keeps the text clear of the chat and WhatsApp buttons */}
             <div className="flex flex-wrap items-center gap-x-8 gap-y-1 pr-20">
-              <p>© {new Date().getFullYear()} {SITE.legalName} All rights reserved.</p>
+              <p>© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
               <p>Powered by <span className="font-semibold text-white">Codez Global Pvt Ltd</span></p>
               <BackToTop />
             </div>
