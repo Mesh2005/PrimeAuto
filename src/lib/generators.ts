@@ -29,8 +29,8 @@ export const GENERATOR_COUNTRIES: { country: string; lead: string; brands: Gener
     ],
   },
   {
-    country: "South Korea",
-    lead: "Industrial diesel, commercial and portable inverter equipment from South Korea.",
+    country: "Korea",
+    lead: "Industrial diesel, commercial and portable inverter equipment from Korea.",
     brands: [
       { brand: "HD Hyundai Infracore", type: "Heavy industrial diesel", output: "50 – 1,200 kVA", fuel: "Diesel", features: "Heavy-duty HD Hyundai engine, continuous backup and digital controls." },
       { brand: "Hyundai Power Products", type: "Silent diesel and portable", output: "1 – 12 kVA", fuel: "Diesel or petrol", features: "Electric or ATS start, low-noise enclosure and wheeled design." },

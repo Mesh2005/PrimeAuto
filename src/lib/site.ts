@@ -18,7 +18,7 @@ export const SITE = {
 
 export const NAV = [
   { label: "Services", href: "/services" },
-  { label: "Brands", href: "/brands" },
+  { label: "Car Brands", href: "/brands" },
   { label: "Spare Parts", href: "/spare-parts" },
   { label: "Machinery", href: "/machinery" },
   { label: "Heavy Duty", href: "/heavy-duty" },
@@ -44,7 +44,7 @@ export const BRAND_GROUPS: { slug: string; title: string; model?: string; brands
   },
   {
     slug: "korean",
-    title: "South Korean",
+    title: "Korean",
     brands: [
       brand("hyundai", "Hyundai"), brand("kia", "Kia"), brand("genesis", "Genesis"), brand("kgm", "KG Mobility"),
       brand("renault-korea", "Renault Korea"), brand("hyundai-rotem", "Hyundai Rotem"), brand("tata-daewoo", "Tata Daewoo"), brand("daewoo", "Daewoo"),
@@ -108,7 +108,7 @@ export const MACHINERY_GROUPS: { slug: string; title: string; model?: string; br
   },
   {
     slug: "korean-machinery",
-    title: "South Korean machinery",
+    title: "Korean machinery",
     brands: [
       maker("hd-hyundai", "HD Hyundai", "Shipbuilding, heavy industries and excavators"),
       maker("doosan", "Doosan", "Heavy equipment and industrial machinery"),
@@ -135,7 +135,7 @@ export const TRUCK_GROUPS: typeof MACHINERY_GROUPS = [
     title: "Commercial trucks",
     model: "Truck",
     brands: [
-      maker("mercedes", "Mercedes-Benz", "Daimler Truck"), maker("volvo", "Volvo Trucks"), maker("man", "MAN Truck & Bus"), maker("paccar", "PACCAR"), maker("ford", "Ford Trucks"),
+      maker("mercedes", "Mercedes-Benz", "Daimler Trucks"), maker("volvo", "Volvo Trucks"), maker("man", "MAN Truck & Bus"), maker("paccar", "PACCAR"), maker("ford", "Ford Trucks"),
       maker("isuzu", "Isuzu"), maker("hyundai", "Hyundai"), maker("scania", "Scania"), maker("hino", "Hino"), maker("faw", "FAW", "First Automotive Works"),
     ],
   },
@@ -181,9 +181,9 @@ export const SERVICES = [
   },
   {
     interest: "used",
-    title: "Used vehicles",
-    lead: "Carefully selected registered stock with honest condition notes and ready paperwork.",
-    body: "Browse registered options suited to private and commercial use. Every unit is checked for condition and documentation before we recommend it, so there are fewer surprises at handover.",
+    title: "Brand new and used vehicles",
+    lead: "Carefully selected brand new and used stock with honest condition notes and ready paperwork.",
+    body: "Browse brand new and used options suited to private and commercial use. Every unit is checked for condition and documentation before we recommend it, so there are fewer surprises at handover.",
     include: ["Make and model", "Budget", "Private or commercial use"],
   },
   {

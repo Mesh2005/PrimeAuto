@@ -28,7 +28,7 @@ const CHAPTERS = [
     link: { href: "/#how-to-buy", label: "See how to buy" },
   },
   {
-    title: "From engines, down to the springs",
+    title: "From parts, down to the springs",
     body: "From routine maintenance parts to harder-to-find components, we source motor spares with clear pricing and delivery coordination.",
     link: { href: "/services", label: "See our services" },
   },
@@ -160,7 +160,6 @@ export function HeroStory() {
             <h1 className="max-w-xl text-[clamp(2rem,min(4.6vw,7.2svh),4rem)] leading-[1.04]">
               <span className="block">Sourcing quality!</span>
               <span className="block">Delivering trust!</span>
-              <span className="block text-cyan">Shipping worldwide!</span>
             </h1>
             <p className="mt-3 max-w-md text-white/85 sm:text-lg">
               Your trusted import and export partner in all kinds of vehicles, from used to brand new, along with motor spares and machinery.

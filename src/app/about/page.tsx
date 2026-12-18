@@ -28,7 +28,7 @@ export default function About() {
   return (
     <>
       <PageIntro title="About PrimeLines Auto">
-        Importers and exporters in all kinds of brand new and used motor vehicles. Specialists in motor spares and machinery.
+        Importers and exporters in all kinds of brand new and used motor vehicles. Specialized in motor spares and machinery.
       </PageIntro>
 
       <section aria-label="Our company" className="wrap py-14 lg:py-20">

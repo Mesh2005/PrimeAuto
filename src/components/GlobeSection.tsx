@@ -12,7 +12,7 @@ const REGIONS = [
   { name: "Middle East", focus: { lat: 28, lng: 44 } },
   { name: "Asia", focus: { lat: 22, lng: 98 } },
   { name: "Europe", focus: { lat: 50, lng: 10 } },
-  { name: "South America", focus: { lat: -14, lng: -56 } },
+  { name: "Americas", focus: { lat: -14, lng: -56 } },
 ];
 // Illustrative points inside each region, not a list of the countries served.
 const ROUTES: Route[] = [
