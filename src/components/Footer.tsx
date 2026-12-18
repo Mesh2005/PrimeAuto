@@ -31,12 +31,14 @@ export function Footer() {
                 <a href={p.href} className={LINK}>{p.label}</a>
               </li>
             ))}
-            <li>
-              <a href={`mailto:${SITE.email}`} className={`${LINK} wrap-anywhere`}>
-                {/* When the address has to wrap, it wraps before the @ rather than mid-word */}
-                {SITE.email.split("@")[0]}<wbr />@{SITE.email.split("@")[1]}
-              </a>
-            </li>
+            {SITE.emails.map((e) => (
+              <li key={e}>
+                <a href={`mailto:${e}`} className={`${LINK} wrap-anywhere`}>
+                  {/* When the address has to wrap, it wraps before the @ rather than mid-word */}
+                  {e.split("@")[0]}<wbr />@{e.split("@")[1]}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
         <div className="border-t border-white/15">

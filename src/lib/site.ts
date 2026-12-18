@@ -3,10 +3,13 @@ export const SITE = {
   name: "PrimeLines Auto",
   url: "https://primeautointernational.com",
   description:
-    "Importers and exporters in all kinds of brand new and used motor vehicles. Specialists in motor spares and machineries, with 35+ years of experience.",
+    "Importers and exporters in all kinds of brand new and used motor vehicles. Specialists in motor spares and machineries, with 15+ years of experience.",
   address: "Colombo Road, Kurunegala, Sri Lanka",
   companyNumber: "PV00244365",
-  email: "Primeautointpvtltd@gmail.com",
+  /** The main address: enquiries go here. */
+  email: "info@primelinesauto.com",
+  /** Every address shown to visitors, main one first. */
+  emails: ["info@primelinesauto.com", "support@primelinesauto.com"],
   whatsapp: "94768931709",
   phones: [
     { label: "076 893 1709", href: "tel:+94768931709" },
@@ -174,9 +177,9 @@ export const INTERESTS = [
 export const SERVICES = [
   {
     interest: "new",
-    title: "Vehicle import",
-    lead: "Brand-new and auction-sourced imports with paperwork support from selection to arrival.",
-    body: "Tell us the model, budget, and timeline. We shortlist options, verify condition and documents, and coordinate import logistics so you receive a vehicle you can trust.",
+    title: "Vehicle export",
+    lead: "Brand-new and auction-sourced exports with paperwork support from selection to arrival.",
+    body: "Tell us the model, budget, and timeline. We shortlist options, verify condition and documents, and coordinate export logistics and shipping so you receive a vehicle you can trust, wherever you are.",
     include: ["Make and model", "Budget", "When you need it"],
   },
   {
@@ -191,7 +194,7 @@ export const SERVICES = [
     title: "Motor spares",
     lead: "Genuine and quality-assured parts for popular marques, sourced to keep you moving.",
     body: "From routine maintenance parts to harder-to-find components, we help source motor spares with clear pricing and delivery coordination for workshops and vehicle owners.",
-    include: ["Vehicle make, model and year", "Part name or number", "Quantity"],
+    include: ["Vehicle make, model and year", "Part name", "Item code", "Quantity"],
   },
   {
     interest: "machinery",

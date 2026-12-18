@@ -5,9 +5,10 @@ import * as THREE from "three";
 import { Preload } from "@react-three/drei";
 import { SettledCanvas } from "./SettledCanvas";
 import dots from "@/lib/land-dots.json";
+import { SITE } from "@/lib/site";
 
-/** Dubai, where exports set off. */
-const HOME = { lat: 25.2, lng: 55.27 };
+/** Our head office in Kurunegala, Sri Lanka, where every route sets off. */
+const HOME = SITE.office;
 export type Place = { lat: number; lng: number };
 export type Route = Place & { region: number };
 type GlobeProps = { routes: Route[]; region: number; focus: Place; reduced: boolean };
@@ -85,9 +86,17 @@ function Globe({ routes, region, focus, reduced }: GlobeProps) {
   );
   useEffect(() => () => { points.dispose(); dotMaterial.dispose(); }, [points, dotMaterial]);
 
-  // Turn so the midpoint between Dubai and the chosen region faces the viewer.
+  /*
+   * Turn so a point between home and the chosen region faces the viewer: halfway for nearby regions,
+   * so both show, and closer to the region for far ones (the Americas are on the other side of the world).
+   */
   const goal = useMemo(() => {
-    const mid = toVec(HOME.lat, HOME.lng).add(toVec(focus.lat, focus.lng)).normalize();
+    const a = toVec(HOME.lat, HOME.lng);
+    const b = toVec(focus.lat, focus.lng);
+    const angle = a.angleTo(b);
+    const share = angle <= Math.PI / 2 ? 0.5 : THREE.MathUtils.lerp(0.5, 0.9, (angle - Math.PI / 2) / (Math.PI / 2));
+    const axis = a.clone().cross(b);
+    const mid = axis.lengthSq() < 1e-6 ? b : a.applyAxisAngle(axis.normalize(), angle * share);
     return { y: -Math.atan2(mid.x, mid.z), x: Math.asin(mid.y) * 0.75 };
   }, [focus]);
 

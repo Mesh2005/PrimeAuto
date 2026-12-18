@@ -6,8 +6,8 @@ import { HowToBuy } from "@/components/HowToBuy";
 import { SITE } from "@/lib/site";
 
 const FACTS = [
-  { value: "35+ years", label: "of experience in import and export" },
-  { value: "1,200+ vehicles", label: "sold across Sri Lanka" },
+  { value: "15+ years", label: "of experience in import and export" },
+  { value: "3,600+ vehicles", label: "sold to clients across markets" },
   { value: "Spares & machinery", label: "supplied on request" },
 ];
 

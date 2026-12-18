@@ -29,7 +29,9 @@ export default function Contact() {
             </div>
             <div className="py-5">
               <dt className="text-muted">Email</dt>
-              <dd><a href={`mailto:${SITE.email}`} className={`${link} inline-flex min-h-11 items-center break-all text-lg`}>{SITE.email}</a></dd>
+              {SITE.emails.map((e) => (
+                <dd key={e}><a href={`mailto:${e}`} className={`${link} inline-flex min-h-11 items-center break-all text-lg`}>{e}</a></dd>
+              ))}
             </div>
             <div className="py-5">
               <dt className="text-muted">Head office</dt>

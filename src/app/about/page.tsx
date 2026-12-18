@@ -4,15 +4,15 @@ import { PageIntro } from "@/components/PageIntro";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Meet PrimeLines Auto, vehicle importers and exporters in Kurunegala with 35+ years of experience.",
+  description: "Meet PrimeLines Auto, vehicle importers and exporters in Kurunegala with 15+ years of experience.",
   alternates: { canonical: "/about" },
 };
 
 const STORY = [
-  { title: "Vision", body: "To be Sri Lanka’s most trusted automotive partner, known for transparent sourcing, reliable vehicles, and lasting customer relationships across imports, exports, and after-sale care." },
-  { title: "Mission", body: "Deliver brand-new and used vehicles, genuine motor spares, and machinery with clear paperwork, honest condition reporting, and responsive support from first enquiry to delivery." },
-  { title: "Experience", body: "With 35+ years of experience in import and export, PrimeLines Auto has helped private buyers, dealers, and commercial operators source vehicles and equipment with practical guidance and dependable logistics." },
-  { title: "Achievements", body: "1,200+ vehicles sold across Sri Lanka, specialist spares and machinery supply on request, and a growing export footprint across the Middle East, Europe, and the Americas." },
+  { title: "Vision", body: "To be a globally trusted automotive partner, recognized for transparently sourcing reliable vehicles, and maintaining lasting client relationships across international trade, imports, exports, and after-sales care." },
+  { title: "Mission", body: "To deliver brand-new and pre-owned vehicles, genuine motor spares, and machinery worldwide with clear documentation, honest condition reporting, and responsive support from first enquiry to final delivery." },
+  { title: "Experience", body: "With 15+ years of experience in international import and export, PrimeLines Auto has helped private buyers, dealerships, and commercial operators across global markets source vehicles and equipment with practical guidance and dependable logistics." },
+  { title: "Achievements", body: "3,600+ vehicles sold to clients across markets, specialized spares and machinery supplied on request, and an expanding export footprint spanning the Middle East, Europe, Australia, the Americas, Africa and Asia." },
 ];
 
 /** The leadership team, most senior first. A missing photo shows the person's initials. */

@@ -8,7 +8,7 @@ import { interestHref, SERVICES } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Services",
-  description: "Vehicle import, used vehicles, motor spares and machinery from PrimeLines Auto in Kurunegala, Sri Lanka.",
+  description: "Vehicle export, brand new and used vehicles, motor spares and machinery from PrimeLines Auto in Kurunegala, Sri Lanka.",
   alternates: { canonical: "/services" },
 };
 
@@ -16,7 +16,7 @@ export default function Services() {
   return (
     <>
       <PageIntro title="Our services">
-        Vehicle import, used stock, motor spares, and machinery, with a clear path from enquiry to delivery.
+        Vehicle export, used stock, motor spares, and machinery, with a clear path from enquiry to delivery.
       </PageIntro>
       {/* On large screens each panel holds still while the next one slides over it. */}
       <div className="bg-navy">
@@ -30,7 +30,6 @@ export default function Services() {
                 <div className={`wrap grid items-center gap-8 py-14 lg:gap-14 lg:py-10 ${dark ? "lg:grid-cols-[1.3fr_1fr]" : "lg:grid-cols-[1fr_1.3fr]"}`}>
                   <div className={dark ? "lg:order-2" : ""}>
                     <h2 className={`text-[clamp(2.2rem,4vw,3.75rem)] ${dark ? "" : "text-navy"}`}>{s.title}</h2>
-                    <p className="mt-4 max-w-xl text-xl font-medium leading-snug">{s.lead}</p>
                     <p className={`mt-4 max-w-xl ${dark ? "text-white/80" : "text-muted"}`}>{s.body}</p>
                     <h3 className={`mt-7 text-lg ${dark ? "" : "text-navy"}`}>Helpful to include</h3>
                     <ul className="mt-2 flex flex-wrap gap-2">

@@ -2,38 +2,14 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { BRAND_OPTIONS, compose, readFields, validate, type EnquiryErrors } from "@/lib/enquiry";
 import { GENERATOR_BRANDS } from "@/lib/generators";
-import { BRANDS, INTERESTS, MACHINERY_BRANDS, SITE, UNIQUE_BRAND_GROUPS } from "@/lib/site";
+import { INTERESTS, MACHINERY_BRANDS, SITE, UNIQUE_BRAND_GROUPS } from "@/lib/site";
 import { BrandLogo } from "./BrandLogo";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
-type Errors = Partial<Record<"name" | "phone" | "email" | "message", string>>;
-const BRAND_OPTIONS = [...BRANDS, ...MACHINERY_BRANDS, ...GENERATOR_BRANDS, { slug: "other", name: "Another brand" }];
-
-function validate(d: FormData): Errors {
-  const v = (k: string) => String(d.get(k) ?? "").trim();
-  const e: Errors = {};
-  if (!v("name")) e.name = "Enter your name.";
-  if (v("phone").replace(/\D/g, "").length < 9) e.phone = "Enter a phone number with at least 9 digits.";
-  if (v("email") && !/^\S+@\S+\.\S+$/.test(v("email"))) e.email = "Enter an email like name@example.com.";
-  if (!v("message")) e.message = "Tell us what you are looking for.";
-  return e;
-}
-
-function compose(d: FormData) {
-  const v = (k: string) => String(d.get(k) ?? "").trim();
-  const brand = BRAND_OPTIONS.find((b) => b.slug === v("brand"))?.name;
-  const interest = INTERESTS.find((i) => i.slug === v("interest"))?.label;
-  const rows: [string, string | undefined][] = [
-    ["Brand", brand], ["Interested in", interest], ["Ship to", v("destination")], ["Model", v("model")], ["Budget", v("budget")],
-    ["Name", v("name")], ["Phone", v("phone")], ["Email", v("email")],
-  ];
-  const lines = rows.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`);
-  return {
-    subject: `Website enquiry${brand ? `: ${brand}` : ""}`,
-    text: ["Hello PrimeLines Auto, I have an enquiry.", "", ...lines, "", v("message")].join("\n"),
-  };
-}
+type Errors = EnquiryErrors;
+const fieldsOf = (d: FormData) => readFields((k) => d.get(k));
 
 /** Where the page wants the live message preview to appear. */
 export const PREVIEW_SLOT = "enquiry-preview";
@@ -50,7 +26,9 @@ function Form({ params }: { params: URLSearchParams }) {
   const interestParam = params.get("interest")?.toLowerCase() ?? "";
   const [brand, setBrand] = useState(BRAND_OPTIONS.some((b) => b.slug === brandParam) ? brandParam : "");
   const [errors, setErrors] = useState<Errors>({});
-  const [opened, setOpened] = useState<{ via: "WhatsApp" | "email"; href: string } | null>(null);
+  const [opened, setOpened] = useState<{ via: "WhatsApp"; href: string } | null>(null);
+  /** Where an emailed enquiry is: on its way, delivered to our inbox, or failed (with a way to send it yourself). */
+  const [mail, setMail] = useState<{ state: "sending" | "sent" } | { state: "failed"; href: string } | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const interestDefault = INTERESTS.some((i) => i.slug === interestParam) ? interestParam : "new";
   const [interest, setInterest] = useState<string>(interestDefault);
@@ -58,29 +36,48 @@ function Form({ params }: { params: URLSearchParams }) {
 
   const [preview, setPreview] = useState("");
   const [slot, setSlot] = useState<HTMLElement | null>(null);
-  const refreshPreview = () => form.current && setPreview(compose(new FormData(form.current)).text.trim());
+  const refreshPreview = () => form.current && setPreview(compose(fieldsOf(new FormData(form.current))).text.trim());
   useEffect(() => setSlot(document.getElementById(PREVIEW_SLOT)), []);
   useEffect(() => { refreshPreview(); }, [brand, interest]);
 
-  function send(via: "WhatsApp" | "email") {
-    if (!form.current) return;
-    const data = new FormData(form.current);
-    const found = validate(data);
+  /** Checks the form; returns its fields when it can be sent, or focuses the first problem. */
+  function ready() {
+    if (!form.current) return null;
+    const fields = fieldsOf(new FormData(form.current));
+    const found = validate(fields);
     setErrors(found);
     const first = Object.keys(found)[0];
-    if (first) {
-      setOpened(null);
-      (form.current.elements.namedItem(first) as HTMLElement | null)?.focus();
-      return;
+    if (!first) return fields;
+    setOpened(null);
+    setMail(null);
+    (form.current.elements.namedItem(first) as HTMLElement | null)?.focus();
+    return null;
+  }
+
+  function sendWhatsApp() {
+    const fields = ready();
+    if (!fields) return;
+    const href = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(compose(fields).text)}`;
+    window.open(href, "_blank", "noopener,noreferrer");
+    setMail(null);
+    setOpened({ via: "WhatsApp", href });
+  }
+
+  /** Emails the enquiry straight to our inbox. If that fails, offers the visitor's own email app instead. */
+  async function sendEmail() {
+    const fields = ready();
+    if (!fields || mail?.state === "sending") return;
+    setOpened(null);
+    setMail({ state: "sending" });
+    const website = (form.current?.elements.namedItem("website") as HTMLInputElement | null)?.value ?? "";
+    try {
+      const res = await fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...fields, website }) });
+      if (!res.ok) throw new Error(String(res.status));
+      setMail({ state: "sent" });
+    } catch {
+      const { subject, text } = compose(fields);
+      setMail({ state: "failed", href: `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}` });
     }
-    const { subject, text } = compose(data);
-    const href =
-      via === "WhatsApp"
-        ? `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`
-        : `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-    if (via === "WhatsApp") window.open(href, "_blank", "noopener,noreferrer");
-    else window.location.href = href;
-    setOpened({ via, href });
   }
 
   const describe = (k: keyof Errors) => ({ "aria-invalid": !!errors[k], "aria-describedby": errors[k] ? `${k}-error` : undefined });
@@ -91,8 +88,8 @@ function Form({ params }: { params: URLSearchParams }) {
     <form
       ref={form}
       noValidate
-      onSubmit={(e) => { e.preventDefault(); send("WhatsApp"); }}
-      onChange={() => { setOpened(null); refreshPreview(); }}
+      onSubmit={(e) => { e.preventDefault(); sendWhatsApp(); }}
+      onChange={() => { setOpened(null); if (mail?.state !== "sending") setMail(null); refreshPreview(); }}
       className="rounded-2xl border border-line bg-white p-5 sm:p-8"
     >
       {slot && createPortal(
@@ -176,16 +173,32 @@ function Form({ params }: { params: URLSearchParams }) {
 
       <div className="mt-7 flex flex-col gap-3 sm:flex-row">
         <button type="submit" className="btn bg-navy text-white hover:bg-blue"><WhatsAppIcon className="size-5" />Send on WhatsApp</button>
-        <button type="button" onClick={() => send("email")} className="btn border border-navy text-navy hover:bg-ice">Send by email</button>
+        <button type="button" onClick={sendEmail} aria-disabled={mail?.state === "sending"} className="btn border border-navy text-navy hover:bg-ice aria-disabled:opacity-60">
+          {mail?.state === "sending" ? "Sending…" : "Send by email"}
+        </button>
+      </div>
+      {/* Hidden from people; bots that fill in every field give themselves away here. */}
+      <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor="website">Leave this empty</label>
+        <input id="website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
       <div role="status" className="mt-4 text-muted">
-        {opened ? (
+        {mail?.state === "sent" ? (
+          <p className="rounded-lg bg-ice p-4 text-ink">Thank you. Your enquiry has been sent to {SITE.email} and our team will get back to you soon.</p>
+        ) : mail?.state === "failed" ? (
+          <p className="rounded-lg bg-ice p-4 text-ink">
+            We couldn’t send your enquiry just now.{" "}
+            <a href={mail.href} className="font-semibold text-mid underline underline-offset-4">Send it from your email app</a> or use WhatsApp instead.
+          </p>
+        ) : mail?.state === "sending" ? (
+          <p>Sending your enquiry…</p>
+        ) : opened ? (
           <p className="rounded-lg bg-ice p-4 text-ink">
             Your enquiry is ready in {opened.via}. Press send there to finish. If nothing opened,{" "}
             <a href={opened.href} target={opened.via === "WhatsApp" ? "_blank" : undefined} rel="noopener noreferrer" className="font-semibold text-mid underline underline-offset-4">open {opened.via} here</a>.
           </p>
         ) : (
-          <p>Your details are filled into a message for you to check and send.</p>
+          <p>Send by email goes straight to our team. WhatsApp opens a message for you to check and send.</p>
         )}
       </div>
     </form>

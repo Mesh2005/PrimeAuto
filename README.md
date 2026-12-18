@@ -22,3 +22,19 @@ To add a brand, put its logo in `public/brands/<slug>.webp` and add it to a cate
 ## Chat
 
 `src/components/Chat.tsx` is the chat button at the bottom left. It answers from set replies: five quick questions, and typed questions matched by keyword (`KEYWORDS`). Nothing is sent to a server. Questions it cannot answer point to an enquiry or WhatsApp. Company facts in the replies come from `site.ts`.
+
+## Enquiry emails
+
+"Send by email" on the enquiry form emails the enquiry straight to `info@primelinesauto.com`
+(`src/app/api/enquiry/route.ts`). The site signs in to that mailbox over SMTP, so it needs these
+environment variables, in `.env.local` for local runs and in the Vercel project settings for the live site:
+
+| Variable    | Value                                                     |
+| ----------- | --------------------------------------------------------- |
+| `SMTP_USER` | `info@primelinesauto.com`                                 |
+| `SMTP_PASS` | the mailbox password                                      |
+| `SMTP_HOST` | optional, defaults to `smtp.hostinger.com`                |
+| `SMTP_PORT` | optional, defaults to `465` (SSL); use `587` for STARTTLS |
+
+Without them the form tells visitors it couldn't send and offers their own email app instead.
+Replies go to the visitor's email when they give one.
