@@ -6,7 +6,7 @@ export const SITE = {
     "Importers and exporters in all kinds of brand new and used motor vehicles. Specialists in motor spares and machineries, with 15+ years of experience.",
   /** The UAE company and its registered address. */
   dubai: {
-    company: "PrimeLines Auto FZCO",
+    company: "PrimeLines Auto - FZCO",
     license: "95880",
     /** What Google Maps searches for to place the pin. */
     map: "IFZA Business Park, Dubai Digital Park, Dubai Silicon Oasis, Dubai",

@@ -6,7 +6,7 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Call, WhatsApp, email or visit PrimeLines Auto FZCO at IFZA Business Park, Dubai Silicon Oasis, Dubai.",
+  description: "Call, WhatsApp, email or visit PrimeLines Auto - FZCO at IFZA Business Park, Dubai Silicon Oasis, Dubai.",
   alternates: { canonical: "/contact" },
 };
 
