@@ -1,4 +1,4 @@
-# PrimeLine Auto website
+# PrimeLines Auto website
 
 Next.js frontend with a 3D landing page (React Three Fiber). No backend or database.
 

@@ -1,6 +1,6 @@
 /** All company facts and page copy that repeat across the site live here. */
 export const SITE = {
-  name: "PrimeLine Auto",
+  name: "PrimeLines Auto",
   url: "https://primeautointernational.com",
   description:
     "Importers and exporters in all kinds of brand new and used motor vehicles. Specialists in motor spares and machineries, with 35+ years of experience.",
@@ -157,8 +157,6 @@ export const brandHref = (slug: string, { model, interest }: { model?: string; i
   `/enquire?${new URLSearchParams({ brand: slug, ...(model && { model }), ...(interest && { interest }) })}`;
 export const interestHref = (slug: string) => `/enquire?interest=${slug}`;
 
-export const exportHref = (destination: string) => `/enquire?${new URLSearchParams({ to: destination })}`;
-
 export const INTERESTS = [
   { slug: "new", label: "Brand new vehicles" },
   { slug: "used", label: "Used vehicles" },
@@ -198,17 +196,11 @@ export const SERVICES = [
   },
 ] as const;
 
+/** How buying works, from quote to delivery. Shown on the home page and used by the assistant. */
 export const STEPS = [
-  {
-    title: "Tell us what you need",
-    body: "Share the model, budget, and whether you want brand new or a registered vehicle. We also source spares and machinery on request.",
-  },
-  {
-    title: "We shortlist & verify",
-    body: "Our team checks condition, documents, and import readiness, so you only review options that fit.",
-  },
-  {
-    title: "Confirm & complete",
-    body: "Agree the deal, we handle paperwork and delivery coordination, and you drive away with confidence.",
-  },
+  { title: "Choose what you wish", body: "Share the model, budget and specs you wish for." },
+  { title: "Shortlist & verification", body: "Our team double checks the condition, documents and import readiness, so you only review options that fit your needs." },
+  { title: "Confirm your order", body: "Approve the offer and make a down payment to reserve your order." },
+  { title: "Prep and documentation", body: "We handle all buying paperwork, inspections, certifications and export customs clearances, ready for a clean delivery to your country of choice, with safe packaging for transit." },
+  { title: "Ship & track", body: "Your vehicles depart with full shipment tracking, visible to you until they reach your destination." },
 ] as const;

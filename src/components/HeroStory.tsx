@@ -23,18 +23,18 @@ const CAR_COLOURS = BODY_STYLES.map((_, k) => PAINTS.find((p) => p.car === k)!.h
 
 const CHAPTERS = [
   {
-    title: "Checked before you see it",
-    body: "Our team checks condition, documents and import readiness, so you only review options that fit.",
+    title: "A worry-free buying experience",
+    body: "From vehicle inspection and documentation to import arrangements, our team takes care of every step.",
     link: { href: "/#how-to-buy", label: "See how to buy" },
   },
   {
-    title: "Every part, down to the spring",
+    title: "From engines, down to the springs",
     body: "From routine maintenance parts to harder-to-find components, we source motor spares with clear pricing and delivery coordination.",
     link: { href: "/services", label: "See our services" },
   },
   {
     title: "Paperwork done, keys in hand",
-    body: "Agree the deal and we handle the paperwork and delivery coordination. You drive away with confidence.",
+    body: "Sign the deal and we handle the paperwork until delivery. All you have to do is drive away with confidence.",
     link: { href: "/enquire", label: "Start an enquiry" },
   },
 ];
@@ -43,7 +43,7 @@ const NAV_LABELS = ["Welcome", "Checks", "Parts", "Handover"];
 
 // One screen of scrolling per chapter: no extra run-out between them.
 const SECTION = "flex h-[calc(100svh-4.5rem)] flex-col";
-const PANEL = "wrap flex h-[calc(100svh-4.5rem)] flex-col justify-end pb-8 lg:justify-center lg:pb-24";
+const PANEL = "wrap flex h-[calc(100svh-4.5rem)] flex-col justify-end pt-10 pb-8 lg:justify-center lg:pt-16 lg:pb-24";
 
 const CAR_FILES = ["bmw-7-series", "toyota-land-cruiser-300", "mini-cooper-s"];
 
@@ -157,12 +157,16 @@ export function HeroStory() {
       <div className="pointer-events-none relative -mt-[calc(100svh-4.5rem)] [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
         <div className={SECTION}>
           <div className={`${PANEL} intro`}>
-            <h1 className="max-w-xl text-[clamp(2.35rem,5.2vw,4.5rem)]">Your trusted automotive partner</h1>
-            <p className="mt-4 max-w-md text-white/85 sm:text-lg">
-              We import and export brand new and used vehicles, and supply motor spares and machinery. 35+ years of experience.
+            <h1 className="max-w-xl text-[clamp(2rem,min(4.6vw,7.2svh),4rem)] leading-[1.04]">
+              <span className="block">Sourcing quality!</span>
+              <span className="block">Delivering trust!</span>
+              <span className="block text-cyan">Shipping worldwide!</span>
+            </h1>
+            <p className="mt-3 max-w-md text-white/85 sm:text-lg">
+              Your trusted import and export partner in all kinds of vehicles, from used to brand new, along with motor spares and machinery.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/brands" className="btn bg-cyan text-deep hover:bg-white">Choose a brand</Link>
+              <Link href="/brands" className="btn bg-cyan text-deep hover:bg-white">Choose your vehicle</Link>
               <Link href="/enquire" className="btn border border-white/50 text-white hover:bg-white hover:text-navy">Enquire</Link>
             </div>
             <div role="group" aria-label="Car colour" className="mt-6 flex flex-wrap items-center lg:mt-10">

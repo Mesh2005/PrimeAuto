@@ -10,7 +10,7 @@ const STARTERS: Record<string, string> = {
   "Help me choose a family car": "Happy to help. Tell me:\n- How many people usually travel\n- Your budget\n- Mostly town driving or long trips\n- Brand new or registered (used)",
   "How does importing a car work?": `${STEPS.map((s) => `- **${s.title}:** ${s.body}`).join("\n")}\n\nWhich car do you have in mind?`,
   "I need a spare part": "Our team sources motor spares. Which vehicle is it for (make, model and year), and which part do you need?\n\nIf you have the details ready, you can also [open an enquiry](/enquire?interest=spares).",
-  "Can you export to my country?": "We export from Dubai to Africa, the Middle East, Europe and South America. For anywhere else, our team will confirm. Which country is it, and what would you like to send there?",
+  "Can you export to my country?": "We export from Dubai to Africa, the Middle East, Asia, Europe and South America. For anywhere else, our team will confirm. Which country is it, and what would you like to send there?",
 };
 
 const PROBLEMS = {
@@ -124,14 +124,14 @@ export function Chat() {
   return (
     <section
       role="dialog"
-      aria-label="PrimeLine Auto AI assistant"
+      aria-label="PrimeLines Auto AI assistant"
       onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
       style={{ viewTransitionName: "assistant" }}
       className="chat-panel fixed inset-x-2 bottom-2 z-40 flex h-[min(40rem,calc(100dvh-1rem))] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl shadow-deep/40 ring-1 ring-navy/10 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[min(40rem,calc(100dvh-7rem))] sm:w-100"
     >
       <header className="flex items-center gap-1 bg-navy py-3 pl-5 pr-2 text-white">
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg">PrimeLine Auto AI</h2>
+          <h2 className="text-lg">PrimeLines Auto AI</h2>
           <p className="text-sm leading-snug text-white/75">Answers are written by AI</p>
         </div>
         {messages.length > 0 && <button type="button" onClick={restart} className="min-h-11 rounded-md px-2 text-sm font-semibold text-white/85 hover:text-white hover:underline">Start again</button>}

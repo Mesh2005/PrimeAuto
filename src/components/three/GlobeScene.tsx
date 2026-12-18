@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { Preload } from "@react-three/drei";
 import { SettledCanvas } from "./SettledCanvas";
@@ -8,10 +8,9 @@ import dots from "@/lib/land-dots.json";
 
 /** Dubai, where exports set off. */
 const HOME = { lat: 25.2, lng: 55.27 };
-const spot = new THREE.Vector3();
 export type Place = { lat: number; lng: number };
 export type Route = Place & { region: number };
-type GlobeProps = { /** label to keep beside Dubai */ origin: React.RefObject<HTMLElement | null>; routes: Route[]; region: number; focus: Place; reduced: boolean };
+type GlobeProps = { routes: Route[]; region: number; focus: Place; reduced: boolean };
 
 function toVec(lat: number, lng: number, r = 1) {
   const phi = THREE.MathUtils.degToRad(90 - lat);
@@ -59,7 +58,7 @@ function Arc({ route, active, reduced, index }: { route: Route; active: boolean;
   );
 }
 
-function Globe({ origin, routes, region, focus, reduced }: GlobeProps) {
+function Globe({ routes, region, focus, reduced }: GlobeProps) {
   const group = useRef<THREE.Group>(null);
   const ring = useRef<THREE.Mesh>(null);
 
@@ -92,26 +91,77 @@ function Globe({ origin, routes, region, focus, reduced }: GlobeProps) {
     return { y: -Math.atan2(mid.x, mid.z), x: Math.asin(mid.y) * 0.75 };
   }, [focus]);
 
+  /*
+   * Dragging turns the globe by hand: sideways spins it, up and down tilts it (within limits).
+   * Once let go it keeps spinning and slows down, and stays where it was left until another
+   * region is chosen, which turns it back to that region.
+   */
+  const drag = useRef({ down: false, x: 0, y: 0, vx: 0, vy: 0, at: 0, free: false });
+  const dom = useThree((s) => s.gl.domElement);
+  useEffect(() => {
+    const d = drag.current;
+    dom.style.cursor = "grab";
+    dom.style.touchAction = "pan-y"; // vertical swipes still scroll the page on phones
+    const down = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      Object.assign(d, { down: true, x: e.clientX, y: e.clientY, vx: 0, vy: 0, free: true });
+      dom.setPointerCapture(e.pointerId);
+      dom.style.cursor = "grabbing";
+    };
+    const move = (e: PointerEvent) => {
+      if (!d.down) return;
+      const scale = 3.2 / Math.max(240, dom.clientWidth); // one globe width of drag ≈ half a turn
+      d.vx = (e.clientX - d.x) * scale;
+      d.vy = (e.clientY - d.y) * scale;
+      d.x = e.clientX;
+      d.y = e.clientY;
+      d.at = e.timeStamp;
+      const g = group.current;
+      if (!g) return;
+      g.rotation.y += d.vx;
+      g.rotation.x = THREE.MathUtils.clamp(g.rotation.x + d.vy, -1, 1);
+    };
+    const up = (e: PointerEvent) => {
+      d.down = false;
+      if (e.timeStamp - d.at > 80) d.vx = d.vy = 0; // held still before letting go: no flick
+      dom.style.cursor = "grab";
+    };
+    dom.addEventListener("pointerdown", down);
+    dom.addEventListener("pointermove", move);
+    dom.addEventListener("pointerup", up);
+    dom.addEventListener("pointercancel", up);
+    return () => {
+      dom.removeEventListener("pointerdown", down);
+      dom.removeEventListener("pointermove", move);
+      dom.removeEventListener("pointerup", up);
+      dom.removeEventListener("pointercancel", up);
+    };
+  }, [dom]);
+  // Choosing a region hands the globe back to the region buttons.
+  useEffect(() => { drag.current.free = false; }, [goal]);
+
   const home = useMemo(() => toVec(HOME.lat, HOME.lng, 1.006), []);
   useFrame(({ clock, gl, size, camera }, dt) => {
     const g = group.current;
     if (!g) return;
-    const k = reduced ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * 2.6);
-    const delta = THREE.MathUtils.euclideanModulo(goal.y - g.rotation.y + Math.PI, Math.PI * 2) - Math.PI;
-    g.rotation.y += delta * k;
-    g.rotation.x += (goal.x - g.rotation.x) * k;
+    const d = drag.current;
+    if (d.free) {
+      if (!d.down && !reduced) {
+        // Coast after a flick, slowing to a stop.
+        const decay = Math.exp(-Math.min(dt, 0.05) * 3.2);
+        d.vx *= decay;
+        d.vy *= decay;
+        g.rotation.y += d.vx;
+        g.rotation.x = THREE.MathUtils.clamp(g.rotation.x + d.vy, -1, 1);
+      }
+    } else {
+      const k = reduced ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * 2.6);
+      const delta = THREE.MathUtils.euclideanModulo(goal.y - g.rotation.y + Math.PI, Math.PI * 2) - Math.PI;
+      g.rotation.y += delta * k;
+      g.rotation.x += (goal.x - g.rotation.x) * k;
+    }
     dotMaterial.uniforms.uSize.value = (Math.min(size.width, size.height) / 118) * gl.getPixelRatio();
     camera.position.z = 4.9 * Math.max(1, size.height / size.width);
-    if (origin.current) {
-      g.updateMatrixWorld();
-      g.localToWorld(spot.copy(home));
-      const facing = spot.z > 0.15; // hidden once Dubai turns out of sight
-      spot.project(camera);
-      origin.current.style.visibility = facing ? "visible" : "hidden";
-      const x = (spot.x * 0.5 + 0.5) * size.width;
-      const side = x > size.width - 90 ? "calc(-100% - 0.9rem)" : "0.9rem"; // to the left when there is no room on the right
-      origin.current.style.transform = `translate(${x.toFixed(1)}px, ${((0.5 - spot.y * 0.5) * size.height).toFixed(1)}px) translate(${side}, -50%)`;
-    }
     if (ring.current && !reduced) {
       const t = (clock.elapsedTime * 0.5) % 1;
       ring.current.scale.setScalar(1 + t * 2.6);

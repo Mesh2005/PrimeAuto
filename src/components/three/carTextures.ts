@@ -24,7 +24,7 @@ export const plateTexture = () =>
     c.font = "700 132px Arial, sans-serif";
     c.textAlign = "center";
     c.textBaseline = "middle";
-    c.fillText("PRIMELINE AUTO", 512, 120, 900);
+    c.fillText("PRIMELINES AUTO", 512, 120, 900);
   });
 
 /** The flare around a lit headlamp. */

@@ -33,10 +33,10 @@ export function Header() {
   return (
     <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-40 border-b border-line bg-white">
       <div className="wrap flex h-18 items-center justify-between gap-6">
-        <Link href="/" className="flex items-center gap-2 min-[360px]:gap-3" aria-label="PrimeLine Auto, home">
+        <Link href="/" className="flex items-center gap-2 min-[360px]:gap-3" aria-label="PrimeLines Auto, home">
           <Image src="/logo-mark-transparent.png" alt="" width={663} height={280} priority sizes="110px" className="h-8 w-auto min-[360px]:h-10" />
           <span className="whitespace-nowrap text-[0.95rem] leading-none display text-navy min-[360px]:text-[1.15rem] sm:text-[1.35rem] xl:text-[1.6rem]">
-            PrimeLine <span className="text-mid">Auto</span>
+            PrimeLines <span className="text-mid">Auto</span>
           </span>
         </Link>
 

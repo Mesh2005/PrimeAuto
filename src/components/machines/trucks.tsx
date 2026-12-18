@@ -321,7 +321,7 @@ function BoxTruck() {
         <path d="M210 48 V140" stroke="#9fb2c6" strokeWidth="2" />
         <rect x="44" y="76" width="150" height="40" rx="4" fill="#062a5c" />
         <path d="M44 106 H194 V116 H44Z" fill="#1a6fbf" />
-        <text x="119" y="99" textAnchor="middle" className="display" fontSize="17" fill="#fff">PRIMELINE</text>
+        <text x="119" y="99" textAnchor="middle" className="display" fontSize="17" fill="#fff">PRIMELINES</text>
         <text x="119" y="114" textAnchor="middle" className="display" fontSize="8" fill="#fff">LOGISTICS</text>
         {[48, 96, 144, 192].map((x) => <circle key={x} cx={x} cy="128" r="1.8" fill="#ff9d1a" />)}
         <TruckCab x={216} />

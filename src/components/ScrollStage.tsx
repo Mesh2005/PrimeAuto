@@ -50,9 +50,9 @@ export function ScrollStage({ poses, children }: { poses: Pose[]; children: Reac
           </SceneBoundary>
         )}
       </div>
-      <div ref={items}>
+      <div ref={items} className="lg:pb-[18svh]">
         {Children.map(children, (child) => (
-          <div className="max-lg:wrap flex flex-col justify-center py-14 max-lg:border-b max-lg:border-line lg:min-h-[86svh]">{child}</div>
+          <div className="max-lg:wrap flex flex-col justify-center py-8 max-lg:border-b max-lg:border-line lg:min-h-[40svh]">{child}</div>
         ))}
       </div>
     </div>

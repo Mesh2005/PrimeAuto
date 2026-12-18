@@ -11,7 +11,7 @@ Company number: ${SITE.companyNumber}
 Phones: ${SITE.phones.map((p) => `[${p.label}](${p.href})`).join(", ")}
 WhatsApp: [${SITE.phones[0].label}](https://wa.me/${SITE.whatsapp})
 Email: [${SITE.email}](mailto:${SITE.email})
-Exports ship from Dubai. Export regions: Africa, Middle East, Europe, South America. Other destinations: the team confirms.
+Exports ship from Dubai. Export regions: Africa, Middle East, Asia, Europe, South America. Other destinations: the team confirms.
 Brands shown on the Brands page, by category:
 ${BRAND_GROUPS.map((g) => `${g.title}: ${g.brands.map((b) => b.name).join(", ")}`).join("\n")}
 Brands shown on the Machinery page, by category:

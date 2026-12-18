@@ -4,22 +4,22 @@ import { PageIntro } from "@/components/PageIntro";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Meet PrimeLine Auto, vehicle importers and exporters in Kurunegala with 35+ years of experience.",
+  description: "Meet PrimeLines Auto, vehicle importers and exporters in Kurunegala with 35+ years of experience.",
   alternates: { canonical: "/about" },
 };
 
 const STORY = [
   { title: "Vision", body: "To be Sri Lanka’s most trusted automotive partner, known for transparent sourcing, reliable vehicles, and lasting customer relationships across imports, exports, and after-sale care." },
   { title: "Mission", body: "Deliver brand-new and used vehicles, genuine motor spares, and machinery with clear paperwork, honest condition reporting, and responsive support from first enquiry to delivery." },
-  { title: "Experience", body: "With 35+ years of experience in import and export, PrimeLine Auto has helped private buyers, dealers, and commercial operators source vehicles and equipment with practical guidance and dependable logistics." },
+  { title: "Experience", body: "With 35+ years of experience in import and export, PrimeLines Auto has helped private buyers, dealers, and commercial operators source vehicles and equipment with practical guidance and dependable logistics." },
   { title: "Achievements", body: "1,200+ vehicles sold across Sri Lanka, specialist spares and machinery supply on request, and a growing export footprint across the Middle East, Europe, and the Americas." },
 ];
 
 /** The leadership team, most senior first. A missing photo shows the person's initials. */
 const TEAM: { name: string; role: string; photo?: string; bio: string }[] = [
-  { name: "Mohamed Rifkhan", role: "Chairman", photo: "/director-2.jpg", bio: "Rifkhan leads PrimeLine Auto’s operations with a focus on operational excellence, supplier partnerships, and dependable service standards for clients worldwide." },
-  { name: "Rushdi Razeem", role: "Deputy Chairman", photo: "/director.jpg", bio: "A strategic leader with a hands-on focus on sourcing and compliance, Rushdi drives PrimeLine Auto’s long-term vision and global growth across overseas markets." },
-  { name: "Musharrif Adheel", role: "General Manager", bio: "Musharrif oversees PrimeLine Auto’s day-to-day operations, logistics, and team execution, ensuring operational excellence and dependable service standards worldwide." },
+  { name: "Mohamed Rifkhan", role: "Chairman", photo: "/director-2.jpg", bio: "Rifkhan leads PrimeLines Auto’s operations with a focus on operational excellence, supplier partnerships, and dependable service standards for clients worldwide." },
+  { name: "Rushdi Razeem", role: "Deputy Chairman", photo: "/director.jpg", bio: "A strategic leader with a hands-on focus on sourcing and compliance, Rushdi drives PrimeLines Auto’s long-term vision and global growth across overseas markets." },
+  { name: "Musharrif Adheel", role: "General Manager", photo: "/musharrif.jpg", bio: "Musharrif oversees PrimeLines Auto’s day-to-day operations, logistics, and team execution, ensuring operational excellence and dependable service standards worldwide." },
 ];
 
 const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").slice(0, 2);
@@ -27,7 +27,7 @@ const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").sli
 export default function About() {
   return (
     <>
-      <PageIntro title="About PrimeLine Auto">
+      <PageIntro title="About PrimeLines Auto">
         Importers and exporters in all kinds of brand new and used motor vehicles. Specialists in motor spares and machinery.
       </PageIntro>
 
