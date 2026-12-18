@@ -20,7 +20,8 @@ export function validate(f: EnquiryFields): EnquiryErrors {
   const e: EnquiryErrors = {};
   if (!f.name) e.name = "Enter your name.";
   if (f.phone.replace(/\D/g, "").length < 9) e.phone = "Enter a phone number with at least 9 digits.";
-  if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = "Enter an email like name@example.com.";
+  if (!f.email) e.email = "Enter your email so we can reply.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = "Enter an email like name@example.com.";
   if (!f.message) e.message = "Tell us what you are looking for.";
   return e;
 }

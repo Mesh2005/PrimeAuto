@@ -1,15 +1,18 @@
-import nodemailer from "nodemailer";
 import { compose, readFields, validate } from "@/lib/enquiry";
 import { SITE } from "@/lib/site";
 
 /*
- * Emails an enquiry from the website straight to the info@ mailbox.
- * The site signs in to that mailbox over SMTP with these settings, kept out of the code:
- *   SMTP_USER  the mailbox address, e.g. info@primelinesauto.com
- *   SMTP_PASS  its password
- *   SMTP_HOST  optional, defaults to Hostinger's smtp.hostinger.com
- *   SMTP_PORT  optional, defaults to 465 (SSL)
+ * Emails an enquiry from the website straight to the info@ inbox, through Resend (resend.com).
+ * Settings, kept out of the code:
+ *   RESEND_API_KEY  the API key from Resend
+ *   ENQUIRY_FROM    optional sender, on a domain verified in Resend.
+ *                   Defaults to "PrimeLines Auto website <website@primelinesauto.com>".
+ *                   Before the domain is verified, use "PrimeLines Auto website <onboarding@resend.dev>".
+ *   ENQUIRY_TO      optional inbox that receives enquiries, defaults to info@primelinesauto.com.
+ *                   With onboarding@resend.dev it must be the email you signed up to Resend with.
  */
+
+const DEFAULT_FROM = `${SITE.name} website <website@primelinesauto.com>`;
 
 /** A few enquiries per visitor in a short time is plenty; more is a script. Counts are per server instance. */
 const WINDOW = 10 * 60 * 1000;
@@ -26,8 +29,8 @@ function tooMany(ip: string) {
 }
 
 export async function POST(request: Request) {
-  const { SMTP_USER, SMTP_PASS, SMTP_HOST = "smtp.hostinger.com", SMTP_PORT = "465" } = process.env;
-  if (!SMTP_USER || !SMTP_PASS) return Response.json({ error: "not-configured" }, { status: 503 });
+  const { RESEND_API_KEY, ENQUIRY_FROM = DEFAULT_FROM, ENQUIRY_TO = SITE.email } = process.env;
+  if (!RESEND_API_KEY) return Response.json({ error: "not-configured" }, { status: 503 });
 
   let body: Record<string, unknown>;
   try {
@@ -46,17 +49,14 @@ export async function POST(request: Request) {
   if (Object.keys(errors).length) return Response.json({ error: "invalid", errors }, { status: 400 });
 
   const { subject, text } = compose(fields);
-  const port = Number(SMTP_PORT);
-  const transport = nodemailer.createTransport({ host: SMTP_HOST, port, secure: port === 465, auth: { user: SMTP_USER, pass: SMTP_PASS } });
   try {
-    await transport.sendMail({
-      from: { name: `${SITE.name} website`, address: SMTP_USER },
-      to: SITE.email,
-      // Reply goes straight to the visitor when they gave an email.
-      ...(fields.email && { replyTo: { name: fields.name, address: fields.email } }),
-      subject,
-      text,
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+      // Reply goes straight to the visitor.
+      body: JSON.stringify({ from: ENQUIRY_FROM, to: [ENQUIRY_TO], reply_to: fields.email, subject, text }),
     });
+    if (!res.ok) throw new Error(`Resend answered ${res.status}: ${(await res.text()).slice(0, 300)}`);
   } catch (err) {
     console.error("Enquiry email failed:", err instanceof Error ? err.message : err);
     return Response.json({ error: "send-failed" }, { status: 502 });

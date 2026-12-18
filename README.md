@@ -26,15 +26,19 @@ To add a brand, put its logo in `public/brands/<slug>.webp` and add it to a cate
 ## Enquiry emails
 
 "Send by email" on the enquiry form emails the enquiry straight to `info@primelinesauto.com`
-(`src/app/api/enquiry/route.ts`). The site signs in to that mailbox over SMTP, so it needs these
-environment variables, in `.env.local` for local runs and in the Vercel project settings for the live site:
+(`src/app/api/enquiry/route.ts`) through [Resend](https://resend.com). Set these environment variables,
+in `.env.local` for local runs and in the Vercel project settings for the live site:
 
-| Variable    | Value                                                     |
-| ----------- | --------------------------------------------------------- |
-| `SMTP_USER` | `info@primelinesauto.com`                                 |
-| `SMTP_PASS` | the mailbox password                                      |
-| `SMTP_HOST` | optional, defaults to `smtp.hostinger.com`                |
-| `SMTP_PORT` | optional, defaults to `465` (SSL); use `587` for STARTTLS |
+| Variable         | Value                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| `RESEND_API_KEY` | an API key from Resend (API Keys, "Sending access")                                     |
+| `ENQUIRY_FROM`   | optional sender, defaults to `PrimeLines Auto website <website@primelinesauto.com>`     |
+| `ENQUIRY_TO`     | optional inbox for enquiries, defaults to `info@primelinesauto.com`                     |
 
-Without them the form tells visitors it couldn't send and offers their own email app instead.
-Replies go to the visitor's email when they give one.
+The sender's domain, `primelinesauto.com`, must be verified in Resend (Domains), by adding the DNS
+records Resend shows to the domain's DNS. Without the key the form tells visitors it couldn't send and
+offers their own email app instead. Replies go to the visitor's email.
+
+Before the domain is verified, set `ENQUIRY_FROM` to `PrimeLines Auto website <onboarding@resend.dev>`
+and `ENQUIRY_TO` to the email address the Resend account was made with: Resend's test sender can only
+send to that address. Remove both once the domain is verified.

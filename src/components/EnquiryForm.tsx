@@ -160,8 +160,8 @@ function Form({ params }: { params: URLSearchParams }) {
           {error("phone")}
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor="email" className="mb-1.5 block font-semibold">Email <span className="font-normal text-muted">(optional)</span></label>
-          <input id="email" name="email" type="email" autoComplete="email" className="field" {...describe("email")} />
+          <label htmlFor="email" className="mb-1.5 block font-semibold">Email</label>
+          <input id="email" name="email" type="email" autoComplete="email" required className="field" {...describe("email")} />
           {error("email")}
         </div>
         <div className="sm:col-span-2">
@@ -184,7 +184,7 @@ function Form({ params }: { params: URLSearchParams }) {
       </div>
       <div role="status" className="mt-4 text-muted">
         {mail?.state === "sent" ? (
-          <p className="rounded-lg bg-ice p-4 text-ink">Thank you. Your enquiry has been sent to {SITE.email} and our team will get back to you soon.</p>
+          <p className="rounded-lg bg-ice p-4 text-ink">Thank you. Your enquiry has been sent and our team will get back to you soon.</p>
         ) : mail?.state === "failed" ? (
           <p className="rounded-lg bg-ice p-4 text-ink">
             We couldn’t send your enquiry just now.{" "}

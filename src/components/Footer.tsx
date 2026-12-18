@@ -46,6 +46,8 @@ export function Footer() {
             {/* The gap on the right keeps the text clear of the chat and WhatsApp buttons */}
             <div className="flex flex-wrap items-center gap-x-8 gap-y-1 pr-20">
               <p>© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
+              <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Privacy Policy</Link>
+              <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Terms and Conditions</Link>
               <p>Powered by <span className="font-semibold text-white">Codez Global Pvt Ltd</span></p>
               <BackToTop />
             </div>

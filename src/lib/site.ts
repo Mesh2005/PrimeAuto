@@ -10,12 +10,12 @@ export const SITE = {
     license: "95880",
     /** What Google Maps searches for to place the pin. */
     map: "IFZA Business Park, Dubai Digital Park, Dubai Silicon Oasis, Dubai",
-    address: "Unit 95880-001, Building A1, IFZA Business Park, Dubai Digital Park, Dubai Silicon Oasis, Dubai, United Arab Emirates",
+    address: "Unit 95880-001, Building A1, IFZA Business Park, Dubai Digital Park, Dubai Silicon Oasis, Dubai, United\u00A0Arab\u00A0Emirates",
   },
   /** The main address: enquiries go here. */
   email: "info@primelinesauto.com",
   /** Every address shown to visitors, main one first. */
-  emails: ["info@primelinesauto.com", "support@primelinesauto.com"],
+  emails: ["info@primelinesauto.com"],
   whatsapp: "971553576598",
   phones: [{ label: "+971 55 357 6598", href: "tel:+971553576598" }],
   office: { lat: 7.484452, lng: 80.363614 },
@@ -210,7 +210,7 @@ export const SERVICES = [
 /** How buying works, from quote to delivery. Shown on the home page and used by the assistant. */
 export const STEPS = [
   { title: "Choose what you wish", body: "Share the model, budget and specs you wish for." },
-  { title: "Shortlist & verification", body: "Our team double checks the condition, documents and import readiness, so you only review options that fit your needs." },
+  { title: "Shortlist & verification", body: "Our team double checks the condition, documents and import/export readiness, so you only review options that fit your needs." },
   { title: "Confirm your order", body: "Approve the offer and make a down payment to reserve your order." },
   { title: "Prep and documentation", body: "We handle all buying paperwork, inspections, certifications and export customs clearances, ready for a clean delivery to your country of choice, with safe packaging for transit." },
   { title: "Ship & track", body: "Your vehicles depart with full shipment tracking, visible to you until they reach your destination." },
