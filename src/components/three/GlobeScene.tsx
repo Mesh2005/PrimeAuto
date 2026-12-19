@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useMemo, useRef } from "react";
+import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { Preload } from "@react-three/drei";
+import { compileGently, nextFrame } from "./prepare";
 import { SettledCanvas } from "./SettledCanvas";
 import dots from "@/lib/land-dots.json";
 import { SITE } from "@/lib/site";
@@ -61,6 +61,29 @@ function Arc({ route, active, reduced, index }: { route: Route; active: boolean;
 
 function Globe({ routes, region, focus, reduced }: GlobeProps) {
   const group = useRef<THREE.Group>(null);
+  const shown = useRef<THREE.Group>(null);
+  const three = useThree();
+  // The routes are built a moment after the globe, in a transition React can split up, so neither freezes scrolling.
+  const [withRoutes, setWithRoutes] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    nextFrame().then(nextFrame).then(() => !cancelled && startTransition(() => setWithRoutes(true)));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Then get the shaders ready a little at a time, and show the finished globe.
+  useEffect(() => {
+    if (!withRoutes) return;
+    let cancelled = false;
+    compileGently(three.gl, three.scene, three.camera, () => cancelled).then(() => {
+      if (!cancelled && shown.current) shown.current.visible = true;
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [withRoutes, three.gl, three.scene, three.camera]);
   const ring = useRef<THREE.Mesh>(null);
 
   const points = useMemo(() => {
@@ -181,6 +204,7 @@ function Globe({ routes, region, focus, reduced }: GlobeProps) {
   const homeQ = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), home.clone().normalize()), [home]);
 
   return (
+    <group ref={shown} visible={false}>
     <group ref={group}>
       <mesh>
         <sphereGeometry args={[1, 64, 48]} />
@@ -190,13 +214,14 @@ function Globe({ routes, region, focus, reduced }: GlobeProps) {
         />
       </mesh>
       <points geometry={points} material={dotMaterial} />
-      {routes.map((r, i) => (
+      {withRoutes && routes.map((r, i) => (
         <Arc key={i} index={i} route={r} active={r.region === region} reduced={reduced} />
       ))}
       <group position={home} quaternion={homeQ}>
         <mesh><sphereGeometry args={[0.024, 20, 16]} /><meshBasicMaterial color="#062a5c" /></mesh>
         <mesh ref={ring}><ringGeometry args={[0.03, 0.036, 40]} /><meshBasicMaterial color="#1a6fbf" transparent side={THREE.DoubleSide} /></mesh>
       </group>
+    </group>
     </group>
   );
 }
@@ -211,7 +236,6 @@ export default function GlobeScene({ active, ...props }: GlobeProps & { active: 
       aria-hidden
     >
       <Globe {...props} />
-      <Preload all />
     </SettledCanvas>
   );
 }

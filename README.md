@@ -27,17 +27,20 @@ To add a brand, put its logo in `public/brands/<slug>.webp` and add it to a cate
 
 "Send by email" on the enquiry form emails the enquiry straight to `info@primelinesauto.com`
 (`src/app/api/enquiry/route.ts`) through [Resend](https://resend.com). Set these environment variables,
-in `.env.local` for local runs and in the Vercel project settings for the live site:
+in `.env.local` for local runs and in the hosting panel (Hostinger: the Node.js app's environment
+variables) for the live site, then rebuild:
 
-| Variable         | Value                                                                                   |
-| ---------------- | --------------------------------------------------------------------------------------- |
-| `RESEND_API_KEY` | an API key from Resend (API Keys, "Sending access")                                     |
-| `ENQUIRY_FROM`   | optional sender, defaults to `PrimeLines Auto website <website@primelinesauto.com>`     |
-| `ENQUIRY_TO`     | optional inbox for enquiries, defaults to `info@primelinesauto.com`                     |
+| Variable         | Value                                                                               |
+| ---------------- | ----------------------------------------------------------------------------------- |
+| `RESEND_API_KEY` | an API key from Resend (API Keys, "Sending access")                                 |
+| `ENQUIRY_FROM`   | optional sender, defaults to `PrimeLines Auto website <website@primelinesauto.com>` |
+| `ENQUIRY_TO`     | optional inbox for enquiries, defaults to `info@primelinesauto.com`                 |
 
 The sender's domain, `primelinesauto.com`, must be verified in Resend (Domains), by adding the DNS
-records Resend shows to the domain's DNS. Without the key the form tells visitors it couldn't send and
-offers their own email app instead. Replies go to the visitor's email.
+records Resend shows to the domain's DNS at Spaceship. They sit beside Spacemail's records: keep
+Spacemail's MX records and its one SPF record at `@` as they are. `website@` does not need to be a
+mailbox. Emails arrive in the info@ inbox and Reply goes to the visitor's email. Without the key the
+form tells visitors it couldn't send and offers WhatsApp and their own email app instead.
 
 Before the domain is verified, set `ENQUIRY_FROM` to `PrimeLines Auto website <onboarding@resend.dev>`
 and `ENQUIRY_TO` to the email address the Resend account was made with: Resend's test sender can only

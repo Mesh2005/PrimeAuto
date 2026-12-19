@@ -10,7 +10,7 @@ export const SITE = {
     license: "95880",
     /** What Google Maps searches for to place the pin. */
     map: "IFZA Business Park, Dubai Digital Park, Dubai Silicon Oasis, Dubai",
-    address: "Unit 95880-001, Building A1, IFZA Business Park, Dubai Digital Park, Dubai Silicon Oasis, Dubai,\u00A0United\u00A0Arab\u00A0Emirates",
+    address: "Unit 95880-001, Building A1, IFZA Business Park, Dubai\u00A0Digital\u00A0Park, Dubai\u00A0Silicon\u00A0Oasis, Dubai,\u00A0United\u00A0Arab\u00A0Emirates",
   },
   /** The main address: enquiries go here. */
   email: "info@primelinesauto.com",

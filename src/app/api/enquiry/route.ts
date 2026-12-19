@@ -3,13 +3,14 @@ import { SITE } from "@/lib/site";
 
 /*
  * Emails an enquiry from the website straight to the info@ inbox, through Resend (resend.com).
- * Settings, kept out of the code:
+ * Settings, kept out of the code (set them in the hosting panel's environment variables):
  *   RESEND_API_KEY  the API key from Resend
  *   ENQUIRY_FROM    optional sender, on a domain verified in Resend.
  *                   Defaults to "PrimeLines Auto website <website@primelinesauto.com>".
  *                   Before the domain is verified, use "PrimeLines Auto website <onboarding@resend.dev>".
  *   ENQUIRY_TO      optional inbox that receives enquiries, defaults to info@primelinesauto.com.
  *                   With onboarding@resend.dev it must be the email you signed up to Resend with.
+ * website@ only needs to exist as a sender name on the verified domain: it is not a mailbox.
  */
 
 const DEFAULT_FROM = `${SITE.name} website <website@primelinesauto.com>`;
@@ -55,6 +56,7 @@ export async function POST(request: Request) {
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
       // Reply goes straight to the visitor.
       body: JSON.stringify({ from: ENQUIRY_FROM, to: [ENQUIRY_TO], reply_to: fields.email, subject, text }),
+      signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) throw new Error(`Resend answered ${res.status}: ${(await res.text()).slice(0, 300)}`);
   } catch (err) {

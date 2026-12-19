@@ -1,7 +1,7 @@
 "use client";
 import { startTransition, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Lightformer, PerformanceMonitor } from "@react-three/drei";
-import { useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { compileGently, nextFrame } from "./prepare";
 import { SettledCanvas } from "./SettledCanvas";
@@ -86,6 +86,33 @@ function Next({ children }: { children: ReactNode }) {
 }
 export const isReady = (scene: THREE.Scene) => scene.userData.ready === true;
 
+/**
+ * Draws the scene each frame unless the scene has marked itself `still` (nothing moved since the
+ * frame already on screen). The canvas keeps showing that frame, so a resting scene costs almost nothing.
+ */
+function DrawWhenMoving() {
+  useFrame(({ gl, scene, camera }) => {
+    if (scene.userData.still !== true) gl.render(scene, camera);
+  }, 1);
+  return null;
+}
+
+/**
+ * Tells DrawWhenMoving when a scene has come to rest: call it at the end of each frame with every
+ * number that decides what is on screen. Three unchanged frames in a row count as still.
+ */
+export function useStillness() {
+  const last = useRef<number[]>([]);
+  const calm = useRef(0);
+  return (scene: THREE.Scene, values: number[]) => {
+    const before = last.current;
+    const same = before.length === values.length && values.every((v, i) => Math.abs(v - before[i]) < 1e-5);
+    last.current = values;
+    calm.current = same ? calm.current + 1 : 0;
+    scene.userData.still = calm.current > 2;
+  };
+}
+
 /** The navy photo studio every vehicle scene shares: canvas, soft boxes, floor and shadow. */
 export function Stage({ active, children }: { active: boolean; children: ReactNode }) {
   const [level, setLevel] = useState(() => (window.innerWidth >= 1024 ? 1 : 0)); // large canvases start a step lower
@@ -100,6 +127,7 @@ export function Stage({ active, children }: { active: boolean; children: ReactNo
       {active && level < SHARPNESS.length - 1 && (
         <PerformanceMonitor key={level} threshold={0.5} bounds={(hz) => [Math.min(57, hz * 0.95), 1000]} onDecline={() => setLevel((l) => Math.min(l + 1, SHARPNESS.length - 1))} />
       )}
+      <DrawWhenMoving />
       <Suspense fallback={null}>
         <Next>
           <Prepared>{children}</Prepared>

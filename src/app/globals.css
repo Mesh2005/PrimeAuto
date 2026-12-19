@@ -200,3 +200,13 @@ html[data-motion="reduced"] {
 /* Chat window */
 html[data-motion="full"] .chat-panel { animation: chat-open 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: bottom left; }
 @keyframes chat-open { from { opacity: 0; transform: translateY(1rem) scale(0.97); } }
+
+/* Google Translate: hide Google's own bar, hover pop-ups and highlights, so only our language button shows */
+iframe.skiptranslate, .goog-te-banner-frame, #goog-gt-tt, .goog-te-balloon-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf, .VIpgJd-ZVi9od-xl07Ob-OEVmcd { display: none !important; }
+body { top: 0 !important; }
+.goog-text-highlight, .VIpgJd-yAWNEb-VIpgJd-fmcmS-sn54Q { background: none !important; box-shadow: none !important; }
+
+/* While Google swaps the page into another language, the text fades out and back in */
+main, footer, header nav, .chat-panel { transition: opacity 0.3s ease; }
+html.translating main, html.translating footer, html.translating header nav { opacity: 0; }

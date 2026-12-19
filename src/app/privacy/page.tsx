@@ -78,7 +78,7 @@ export default function Privacy() {
         <LegalSection title="Cookies and storage">
           <p>
             We do not use advertising or tracking cookies. If you turn the site’s motion effects on or off, your browser remembers that choice
-            on your own device. The map on our contact page is provided by Google Maps, which may set its own cookies under{" "}
+            on your own device, and if you choose a language, Google Translate stores that choice in a cookie and translates the page text. The map on our contact page is provided by Google Maps, which may set its own cookies under{" "}
             <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
               Google’s privacy policy
             </a>

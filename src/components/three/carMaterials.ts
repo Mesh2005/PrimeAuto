@@ -7,7 +7,7 @@ type Uniform = { value: number };
  * Wipes a material away ahead of the inspection sweep (`uScan`, a position along the car).
  * With `ghost`, what was wiped stays behind as a blue line drawing of that strength.
  */
-function clipAtScan<T extends THREE.Material>(material: T, uScan: Uniform, ghost = 0) {
+export function clipAtScan<T extends THREE.Material>(material: T, uScan: Uniform, ghost = 0) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uScan = uScan;
     shader.vertexShader = shader.vertexShader

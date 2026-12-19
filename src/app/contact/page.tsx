@@ -35,9 +35,9 @@ export default function Contact() {
             </div>
             <div className="py-5">
               <dt className="text-muted">Dubai office</dt>
-              <dd className="mt-1 text-lg font-semibold text-navy">{SITE.dubai.company}</dd>
-              <dd className="text-lg text-navy">{SITE.dubai.address}</dd>
-              <dd className="mt-1 text-muted">License number {SITE.dubai.license}</dd>
+              <dd translate="no" className="notranslate mt-1 text-lg font-semibold text-navy">{SITE.dubai.company}</dd>
+              <dd translate="no" className="notranslate text-lg text-navy">{SITE.dubai.address}</dd>
+              <dd className="mt-1 text-muted">License number: <strong className="font-bold text-navy">{SITE.dubai.license}</strong></dd>
             </div>
           </dl>
           <div className="mt-8 flex flex-wrap gap-3">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, ViewTransition } from "react";
 import { NAV } from "@/lib/site";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 export function Header() {
   const path = usePathname();
@@ -32,22 +33,18 @@ export function Header() {
 
   return (
     <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-40 border-b border-line bg-white">
-      <div className="wrap flex h-18 items-center justify-between gap-6">
-        <Link href="/" className="flex items-center gap-2 min-[360px]:gap-3" aria-label="PrimeLines Auto, home">
-          <Image src="/logo-mark-transparent.png" alt="" width={663} height={280} priority sizes="110px" className="h-8 w-auto min-[360px]:h-10" />
-          <span className="whitespace-nowrap text-[0.95rem] leading-none display text-navy min-[360px]:text-[1.15rem] sm:text-[1.35rem] xl:text-[1.6rem]">
+      <div className="flex h-18 items-center justify-between gap-2 sm:gap-6 px-[clamp(1rem,3vw,2.5rem)]">
+        <Link href="/" className="flex shrink-0 items-center gap-2 min-[360px]:gap-3" aria-label="PrimeLines Auto, home">
+          <Image src="/logo-mark-transparent.png" alt="" width={663} height={280} priority sizes="110px" className="h-8 w-auto min-[360px]:h-9 sm:h-10" />
+          <span translate="no" className="notranslate whitespace-nowrap text-[0.95rem] leading-none display text-navy min-[360px]:text-[1.05rem] sm:text-[1.35rem] xl:text-[1.6rem]">
             PrimeLines <span className="text-mid">Auto</span>
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
-          {NAV.map(({ label, href }) => {
+        <nav aria-label="Main" className="hidden flex-1 items-center justify-center gap-1 xl:flex">
+          {NAV.filter(({ href }) => href !== "/enquire").map(({ label, href }) => {
             const current = path === href;
-            return href === "/enquire" ? (
-              <Link key={href} href={href} aria-current={current ? "page" : undefined} className="btn ml-3 min-h-11 bg-navy py-2 text-white hover:bg-blue">
-                {label}
-              </Link>
-            ) : (
+            return (
               <Link
                 key={href}
                 href={href}
@@ -65,6 +62,11 @@ export function Header() {
           })}
         </nav>
 
+        <div className="flex shrink-0 items-center xl:gap-2">
+        <Link href="/enquire" aria-current={path === "/enquire" ? "page" : undefined} className="btn hidden min-h-11 bg-navy py-2 text-white hover:bg-blue xl:inline-flex">
+          Enquire
+        </Link>
+        <LanguageSwitcher />
         <button
           ref={toggle}
           type="button"
@@ -78,6 +80,7 @@ export function Header() {
             <path d={open ? "M5 5l14 14M19 5L5 19" : "M3 7h18M3 12h18M3 17h18"} />
           </svg>
         </button>
+        </div>
       </div>
 
       {open && (

@@ -24,7 +24,7 @@ export function LegalBody({ children }: { children: React.ReactNode }) {
       {children}
       <LegalSection title="Contact us">
         <p>
-          {SITE.dubai.company}, {SITE.dubai.address}. License number {SITE.dubai.license}.
+          <span translate="no" className="notranslate">{SITE.dubai.company}, {SITE.dubai.address}</span>. License number: <strong>{SITE.dubai.license}</strong>.
         </p>
         <p>
           Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>, call <a href={SITE.phones[0].href}>{SITE.phones[0].label}</a>, or use our{" "}

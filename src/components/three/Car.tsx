@@ -1,8 +1,10 @@
 "use client";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { createFinishes } from "./carMaterials";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { clipAtScan, createFinishes } from "./carMaterials";
 import { MODELS, preloadCars, shadowOf, useCarParts } from "./carModels";
 import { buildChassis, buildEngine } from "./carParts";
 import { FloorShadow } from "./FloorShadow";
@@ -34,6 +36,44 @@ const DOORS = [
   { part: "doorRR", x: -0.12, side: -1, open: 0.8 },
 ];
 const HINGE_Z = 0.9;
+
+/**
+ * The roundels on the nose and the boot lid. The downloaded model lost the badges' picture when it was
+ * simplified, leaving only blurred rings, so the real logo is laid over them: centre and facing measured from the file.
+ * `right` is the logo's right-hand side as you look at it.
+ */
+const LOGO = "/brands/bmw.webp";
+const BADGES = [
+  { centre: [2.596, 0.832, 0], facing: [0.544, 0.839, 0], right: [0, 0, -1], radius: 0.064 },
+  { centre: [-2.595, 1.006, 0], facing: [-1, 0.03, 0], right: [0, 0, 1], radius: 0.05 },
+] as const;
+useTexture.preload(LOGO);
+
+function badgeGeometry() {
+  return mergeGeometries(
+    BADGES.map(({ centre, facing, right, radius }) => {
+      const normal = new THREE.Vector3(...facing).normalize();
+      const side = new THREE.Vector3(...right);
+      const up = new THREE.Vector3().crossVectors(normal, side);
+      const place = new THREE.Matrix4().makeBasis(side, up, normal).setPosition(new THREE.Vector3(...centre).addScaledVector(normal, 0.007));
+      return new THREE.CircleGeometry(radius, 48).applyMatrix4(place);
+    })
+  );
+}
+
+function Badge({ scan }: { scan: { value: number } }) {
+  const logo = useTexture(LOGO);
+  const geometry = useMemo(badgeGeometry, []);
+  const material = useMemo(() => {
+    logo.colorSpace = THREE.SRGBColorSpace;
+    logo.anisotropy = 16;
+    // A little glow of its own keeps the colours clear in the dark studio.
+    const mat = new THREE.MeshStandardMaterial({ map: logo, emissiveMap: logo, emissive: "#ffffff", emissiveIntensity: 0.35, alphaTest: 0.5, metalness: 0.1, roughness: 0.25, polygonOffset: true, polygonOffsetFactor: -4 });
+    return clipAtScan(mat, scan);
+  }, [logo, scan]);
+  useEffect(() => () => { geometry.dispose(); material.dispose(); }, [geometry, material]);
+  return <mesh geometry={geometry} material={material} />;
+}
 
 /** Takes a while to model, so it is built once and kept for later visits to a page with the car. */
 let insideParts: ReturnType<typeof buildInside> | undefined;
@@ -102,6 +142,7 @@ export const Car = memo(function Car({ state, paint }: { state: CarState; paint:
       <FloorShadow blobs={SHADOW} spread={spread} />
       <group ref={shell}>
         <PartMeshes parts={parts.body} mats={finishes.shell} />
+        <Badge scan={scan} />
         <group ref={bonnet}><PartMeshes parts={parts.bonnet} mats={finishes.shell} /></group>
         {DOORS.map(({ part, x, side }, i) => (
           <group key={part} ref={(el) => { doors.current[i] = el; }} position={[x, 0, side * HINGE_Z]}>

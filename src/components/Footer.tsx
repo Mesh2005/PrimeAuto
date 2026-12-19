@@ -11,9 +11,9 @@ export function Footer() {
       <footer className="bg-deep text-white">
         <div className="wrap grid gap-x-10 gap-y-5 py-7 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.3fr] lg:py-8">
           <div>
-            <p className="text-xl display">{SITE.dubai.company}</p>
-            <p className="mt-2 text-white/75">{SITE.dubai.address}</p>
-            <p className="text-white/75">License number {SITE.dubai.license}</p>
+            <p translate="no" className="notranslate text-xl display">{SITE.dubai.company}</p>
+            <p translate="no" className="notranslate mt-2 text-white/75">{SITE.dubai.address}</p>
+            <p className="text-white/75">License number: <strong className="font-bold text-white">{SITE.dubai.license}</strong></p>
           </div>
           <nav aria-label="Footer" className="sm:max-lg:order-last sm:max-lg:col-span-2">
             <ul className="grid grid-cols-3 gap-x-6 sm:max-lg:flex lg:grid-cols-2">
@@ -48,7 +48,7 @@ export function Footer() {
               <p>© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
               <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Privacy Policy</Link>
               <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Terms and Conditions</Link>
-              <p>Powered by <span className="font-semibold text-white">Codez Global Pvt Ltd</span></p>
+              <p className="text-xs text-white/60 md:ml-6">Powered by <span className="font-semibold text-white/85">Codez Global Pvt Ltd</span></p>
               <BackToTop />
             </div>
           </div>

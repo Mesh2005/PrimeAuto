@@ -6,7 +6,7 @@ import { Car, type CarState } from "./Car";
 import { Companion, type CompanionState } from "./Companion";
 import { MODELS, preloadCars, type ModelName } from "./carModels";
 import { flareTexture } from "./carTextures";
-import { ease, follow, isReady, ramp, Stage } from "./Stage";
+import { ease, follow, isReady, ramp, Stage, useStillness } from "./Stage";
 
 export type HeroInput = {
   /** scroll position through the story, 0 to 3 (one unit per chapter) */
@@ -161,8 +161,9 @@ function Rig({ input, captions, paints, reduced }: RigProps) {
   // Where the camera looks while a single car is picked, and how far it has moved in on it (0 to 1).
   const focus = useRef({ x: LINE_UP.x, z: LINE_UP.z, amount: 0 });
   const focusSpeed = useMemo(() => ({ x: { current: 0 }, z: { current: 0 }, amount: { current: 0 } }), []);
+  const settle = useStillness();
 
-  useFrame(({ camera, size, scene }, rawDt) => {
+  useFrame(({ camera, size, scene, gl }, rawDt) => {
     if (!isReady(scene)) return;
     const dt = Math.min(rawDt, 0.05);
     const s = smooth.current;
@@ -271,6 +272,10 @@ function Rig({ input, captions, paints, reduced }: RigProps) {
       const left = Math.min(size.width - half, Math.max(half, (spot.x * 0.5 + 0.5) * size.width));
       el.style.transform = `translate(${left.toFixed(1)}px, ${((0.5 - spot.y * 0.5) * size.height).toFixed(1)}px) translateX(-50%)`;
     });
+
+    // Once the cars have parked and nobody is scrolling, dragging or picking, stop redrawing the same picture.
+    const { chapter, yaw } = input.current;
+    settle(scene, [s.time, c, s.yaw, chapter, yaw, pick ?? -1, f.x, f.z, f.amount, ...lanes.flatMap((l) => [l.pos, l.pitch]), size.width, size.height, gl.getPixelRatio(), reduced ? 1 : 0]);
   });
 
   return (
