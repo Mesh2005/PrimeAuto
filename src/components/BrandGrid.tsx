@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BrandLogo } from "./BrandLogo";
 import { BRAND_GROUPS, MACHINERY_GROUPS, UNIQUE_BRAND_GROUPS, WIDE_LOGOS, brandHref, type Brand } from "@/lib/site";
 
-const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4";
+const GRID = "grid grid-cols-2 gap-3 max-[340px]:grid-cols-1 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4"; // one column on the narrowest phones
 
 /** Opens the enquiry form with that brand already chosen. */
 function BrandTile({ brand, model, interest, still }: { brand: Brand & { makes?: string }; model?: string; interest?: string; still?: boolean }) {

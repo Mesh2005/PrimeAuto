@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function Enquire() {
   return (
     <div className="bg-ice">
-      <div className="wrap grid gap-8 py-10 lg:grid-cols-[1fr_1.9fr] lg:gap-14 lg:py-16">
+      <div className="wrap grid grid-cols-1 gap-8 py-10 lg:grid-cols-[1fr_1.9fr] lg:gap-14 lg:py-16">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <h1 className="text-[clamp(2.2rem,4.2vw,3.5rem)] text-navy">Send an enquiry</h1>
           <p className="mt-4 max-w-md text-lg text-muted">Tell us the brand and what you have in mind. Our team will take it from there.</p>

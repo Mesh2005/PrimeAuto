@@ -18,8 +18,8 @@ const REGIONS = [
 // Illustrative points inside each region, not a list of the countries served.
 const ROUTES: Route[] = [
   { lat: -1, lng: 37, region: 0 }, { lat: 7, lng: 4, region: 0 }, { lat: 30, lng: 31, region: 0 }, { lat: -26, lng: 28, region: 0 }, { lat: 5, lng: -1, region: 0 },
-  { lat: 24, lng: 46, region: 1 }, { lat: 31, lng: 36, region: 1 }, { lat: 33, lng: 44, region: 1 }, { lat: 18, lng: 55, region: 1 }, { lat: 25, lng: 55, region: 1 },
-  { lat: 19, lng: 73, region: 2 }, { lat: 14, lng: 100, region: 2 }, { lat: 1, lng: 104, region: 2 }, { lat: 31, lng: 121, region: 2 }, { lat: 36, lng: 140, region: 2 },
+  { lat: 24, lng: 46, region: 1 }, { lat: 31, lng: 36, region: 1 }, { lat: 33, lng: 44, region: 1 }, { lat: 18, lng: 55, region: 1 }, { lat: 29.4, lng: 48, region: 1 },
+  { lat: 6.9, lng: 79.9, region: 2 }, { lat: 19, lng: 73, region: 2 }, { lat: 14, lng: 100, region: 2 }, { lat: 1, lng: 104, region: 2 }, { lat: 31, lng: 121, region: 2 }, { lat: 36, lng: 140, region: 2 },
   { lat: -34, lng: 151, region: 3 }, { lat: -38, lng: 145, region: 3 }, { lat: -27.5, lng: 153, region: 3 }, { lat: -32, lng: 116, region: 3 }, { lat: -35, lng: 138.6, region: 3 },
   { lat: 51, lng: 0, region: 4 }, { lat: 52, lng: 13, region: 4 }, { lat: 41, lng: 12, region: 4 }, { lat: 40, lng: -4, region: 4 },
   { lat: 40.7, lng: -74, region: 5 }, { lat: 34, lng: -118, region: 5 }, { lat: 43.7, lng: -79.4, region: 5 }, { lat: 19.4, lng: -99, region: 5 },

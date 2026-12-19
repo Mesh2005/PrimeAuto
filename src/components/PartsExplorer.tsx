@@ -93,7 +93,7 @@ export function PartsExplorer() {
 
   return (
     <div ref={root} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)_minmax(0,1fr)] lg:gap-5">
-      <ul className="grid grid-cols-2 gap-2 max-lg:order-2 sm:grid-cols-3 lg:grid-cols-1 lg:content-center lg:gap-3">
+      <ul className="grid grid-cols-2 gap-2 max-[340px]:grid-cols-1 max-lg:order-2 sm:grid-cols-3 lg:grid-cols-1 lg:content-center lg:gap-3">
         {PARTS.slice(0, HALF).map((_, i) => <PartButton key={i} i={i} pick={pick} onPick={pickFromList} />)}
       </ul>
 

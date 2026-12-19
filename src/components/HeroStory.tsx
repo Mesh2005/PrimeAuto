@@ -43,7 +43,8 @@ const NAV_LABELS = ["Welcome", "Checks", "Parts", "Handover"];
 
 // One screen of scrolling per chapter: no extra run-out between them.
 const SECTION = "flex h-[calc(100svh-4.5rem)] flex-col";
-const PANEL = "wrap flex h-[calc(100svh-4.5rem)] flex-col justify-end pt-10 pb-8 lg:justify-center lg:pt-16 lg:pb-24";
+// On phones the bottom padding keeps the text clear of the floating chat and WhatsApp buttons.
+const PANEL = "wrap flex h-[calc(100svh-4.5rem)] flex-col justify-end pt-10 pb-20 sm:pb-8 lg:justify-center lg:pt-16 lg:pb-24";
 
 const CAR_FILES = ["bmw-7-series", "toyota-land-cruiser-300", "mini-cooper-s"];
 
@@ -183,7 +184,7 @@ export function HeroStory() {
               ))}
               <span className="ml-3 text-sm text-white/80 max-sm:sr-only">{paint ? `${paint.name} ${BODY_STYLES[paint.car].title}. Pick ${paint.name.toLowerCase()} again to see all three.` : "Pick a colour to choose a car. Drag to turn the cars."}</span>
               {reduced && (
-                <button type="button" onClick={() => setMotion("full")} className="inline-flex min-h-11 basis-full whitespace-nowrap items-center gap-2 font-semibold underline underline-offset-4 hover:text-cyan">
+                <button type="button" onClick={() => setMotion("full")} className="ml-3 inline-flex min-h-11 whitespace-nowrap items-center gap-2 font-semibold sm:ml-0 sm:basis-full underline underline-offset-4 hover:text-cyan">
                   <svg viewBox="0 0 12 12" className="size-3" aria-hidden><path d="M2 1 L11 6 L2 11Z" fill="currentColor" /></svg>
                   Play animations
                 </button>

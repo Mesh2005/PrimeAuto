@@ -18,7 +18,7 @@ export const SITE = {
   emails: ["info@primelinesauto.com"],
   whatsapp: "971553576598",
   phones: [{ label: "+971 55 357 6598", href: "tel:+971553576598" }],
-  office: { lat: 7.484452, lng: 80.363614 },
+  office: { lat: 25.1185, lng: 55.3855 }, // IFZA Business Park, Dubai Silicon Oasis: where the globe's routes start
 } as const;
 
 export const NAV = [

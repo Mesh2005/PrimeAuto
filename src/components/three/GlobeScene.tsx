@@ -7,7 +7,7 @@ import { SettledCanvas } from "./SettledCanvas";
 import dots from "@/lib/land-dots.json";
 import { SITE } from "@/lib/site";
 
-/** Our head office in Kurunegala, Sri Lanka, where every route sets off. */
+/** Our office in Dubai, where every route sets off. */
 const HOME = SITE.office;
 export type Place = { lat: number; lng: number };
 export type Route = Place & { region: number };
