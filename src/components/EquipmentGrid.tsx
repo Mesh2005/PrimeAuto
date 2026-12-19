@@ -7,6 +7,9 @@ import type { Machine } from "./machines/types";
 /** "an excavator", "a crane". */
 const withArticle = (name: string) => `${/^[aeiou]/i.test(name) ? "an" : "a"} ${name.toLowerCase()}`;
 
+/** "Excavators", "Heavy-duty buses": card titles name the whole range. */
+const plural = (name: string) => (/(s|x|z|ch|sh)$/i.test(name) ? `${name}es` : `${name}s`);
+
 const enquiryFor = (name: string, interest: string) =>
   `/enquire?${new URLSearchParams({ interest, note: `I am looking for ${withArticle(name)}. Please send me available options.` })}`;
 
@@ -38,7 +41,7 @@ export function MachineGrid({ items, interest, extra }: { items: Machine[]; inte
               </div>
               <div className="flex flex-1 items-end justify-between gap-4 border-t border-line p-5">
                 <span>
-                  <span className="block text-2xl display text-navy">{name}</span>
+                  <span className="block text-2xl display text-navy">{plural(name)}</span>
                   <span className="mt-1 block text-muted">{use}</span>
                 </span>
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ice text-navy transition-colors group-hover:bg-navy group-hover:text-white" aria-hidden>

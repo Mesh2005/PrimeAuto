@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "./BrandLogo";
-import { BRAND_GROUPS, MACHINERY_GROUPS, UNIQUE_BRAND_GROUPS, brandHref, type Brand } from "@/lib/site";
+import { BRAND_GROUPS, MACHINERY_GROUPS, UNIQUE_BRAND_GROUPS, WIDE_LOGOS, brandHref, type Brand } from "@/lib/site";
 
 const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4";
 
@@ -14,8 +14,8 @@ function BrandTile({ brand, model, interest, still }: { brand: Brand & { makes?:
         aria-label={`Enquire about ${brand.name}${brand.makes ? `, ${brand.makes}` : model && !interest ? ` ${model.toLowerCase()}s` : ""}`}
         className="group row-span-2 grid grid-rows-subgrid gap-y-0 rounded-xl border border-line bg-white transition-colors hover:border-mid"
       >
-        <span className="flex h-32 items-center justify-center px-6 sm:h-40">
-          <BrandLogo slug={brand.slug} still={still} lazy className="max-h-16 w-full max-w-36 object-contain transition-transform duration-300 group-hover:scale-110 sm:max-h-20" />
+        <span className={`flex h-32 items-center justify-center sm:h-40 ${WIDE_LOGOS.has(brand.slug) ? "px-3" : "px-6"}`}>
+          <BrandLogo slug={brand.slug} still={still} lazy className={`max-h-16 w-full object-contain transition-transform duration-300 group-hover:scale-110 sm:max-h-20 ${WIDE_LOGOS.has(brand.slug) ? "max-w-52" : "max-w-36"}`} />
         </span>
         <span className="flex min-h-12 items-center justify-between gap-2 rounded-b-[0.7rem] border-t border-line px-4 py-2 font-semibold leading-tight text-navy transition-colors group-hover:border-mid group-hover:bg-mid group-hover:text-white">
           <span>
