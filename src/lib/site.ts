@@ -163,7 +163,7 @@ export const CAR_PAINTS = { red: "#b0101a", white: "#e6eaee", black: "#08090c" }
 
 const SVG_LOGOS = new Set(["nissan"]);
 /** Long word logos: brand tiles give them more width, so the name stays readable. */
-export const WIDE_LOGOS = new Set(["mercedes"]);
+export const WIDE_LOGOS = new Set(["mercedes", "toyota"]);
 export const brandLogo = (slug: string) => `/brands/${slug}.${SVG_LOGOS.has(slug) ? "svg" : "webp"}`;
 
 export const brandHref = (slug: string, { model, interest }: { model?: string; interest?: string } = {}) =>
